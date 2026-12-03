@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Découvrir la supervision V360</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F6F5F2;--ink:#141414;--mut:#55534E;--card:#fff;--line:#D9D7D0;--acc:#FF7900;--acct:#A84B00;--bad:#C62828;--ok:#2E7D32;--blue:#1565C0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif;font-size:19px;line-height:1.55}
+h1,h2,h3{font-family:'Space Grotesk',Inter,Arial,sans-serif;line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(2.2rem,6vw,3.6rem)}h2{font-size:clamp(1.7rem,4vw,2.4rem)}h3{font-size:1.2rem}
+p{margin:0 0 1em}
+header{background:#141414;color:#fff;position:sticky;top:0;z-index:10}
+.bar{max-width:980px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:14px}
+.logo{font-family:'Space Grotesk',Inter,Arial,sans-serif;font-weight:700;margin-right:auto}.logo b{color:var(--acc)}
+.dots{display:flex;gap:6px}
+.dots button{width:14px;height:14px;border-radius:50%;border:0;background:#555;cursor:pointer;padding:0}
+.dots button.on{background:var(--acc);transform:scale(1.25)}.dots button.done{background:#c9c6bf}
+main{max-width:980px;margin:auto;padding:32px 20px 100px}
+.step{display:block;padding:44px 0;border-bottom:2px solid var(--line);scroll-margin-top:60px}.step:last-child{border-bottom:0}
+html{scroll-behavior:smooth}
+.eyebrow{font-size:.85rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--acct);margin:0 0 10px}
+.lead{font-size:1.25rem;color:var(--mut);max-width:720px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:24px 0}
+.three div{background:#fff;border:2px solid var(--line);border-radius:16px;padding:20px}
+.three b{display:block;font-family:'Space Grotesk',Inter,Arial,sans-serif;font-size:1.5rem;color:var(--acct)}
+.diag{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;margin:18px 0 8px;overflow-x:auto}
+.diag svg{width:100%;min-width:620px;height:auto;display:block}
+.node rect{fill:#fff;stroke:#8d8a83;stroke-width:2.5;rx:12}
+.node text{font-family:Inter,Arial,sans-serif;fill:#141414;pointer-events:none}
+.node .t{font-weight:600;font-size:18px}.node .s{font-size:14px;fill:#55534E}
+.node{cursor:pointer}.node:hover rect{stroke:var(--acc)}
+.node.sel rect{stroke:var(--acc);stroke-width:4;fill:#FFF4E8}
+.node.bad rect{stroke:var(--bad);stroke-width:4;fill:#FDECEA}
+.node.warn rect{stroke:var(--blue);stroke-width:4;fill:#E8F0FB}
+.node.good rect{stroke:var(--ok);stroke-width:3;fill:#EEF7EE}
+.node.zone rect{fill:#F0EEE8;stroke-dasharray:7 5}
+.node.plain{cursor:default}.node.plain:hover rect{stroke:#8d8a83}
+.node.box rect{fill:none;stroke-dasharray:7 5}
+.node.box .t{font-size:15px;fill:#55534E}
+.node.slot rect{fill:#F4F8FF}.node.slot.empty rect{fill:#FBFAF7;stroke-dasharray:6 5}.node.small .t{font-size:16px}
+.link{stroke:#8d8a83;stroke-width:3.5;fill:none}
+.link.bad{stroke:var(--bad);stroke-width:6}.link.warn{stroke:var(--blue);stroke-width:6}
+.lab{font-family:Inter,Arial,sans-serif;font-size:14px;fill:#55534E}
+.say{background:#FFF4E8;border:2px solid #FFD2A6;border-radius:16px;padding:16px 18px;min-height:64px}
+.say.res{background:#fff;border-color:var(--line)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.b{border:2px solid var(--line);background:#fff;border-radius:999px;padding:11px 18px;font:inherit;font-weight:500;cursor:pointer}
+.b:hover{border-color:var(--acc)}.b.on{background:var(--acc);border-color:var(--acc);font-weight:600}
+.nextbar{display:flex;justify-content:space-between;gap:10px;margin-top:34px}
+.btn{background:var(--acc);color:#141414;border:0;border-radius:12px;padding:14px 22px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;border:2px solid var(--line)}
+.btn[disabled]{visibility:hidden}
+.tip{background:#fff;border-left:6px solid var(--acc);border-radius:10px;padding:14px 16px;margin:18px 0}
+.seq{list-style:none;padding:0;margin:18px 0}
+.seq li{display:flex;gap:14px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;opacity:.45;cursor:pointer}
+.seq li.on{opacity:1;border-color:var(--acc);background:#FFF4E8}
+.seq li span{flex:0 0 34px;height:34px;border-radius:50%;background:var(--acc);font-weight:700;display:grid;place-items:center}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.tool{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.tool b{font-family:"Space Grotesk",Inter,Arial,sans-serif;font-size:1.15rem}
+.tool .tg{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acct);margin-bottom:4px}
+.tool p{margin:4px 0 0;font-size:.95rem}
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.words div{background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+details{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+footer{max-width:980px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-size:.88rem}
+.diag.big svg{min-width:900px}
+#dbig .node .t{font-size:21px}#dbig .node .s{font-size:15px}
+#dbig .node.box .t{font-size:17px}
+#dbig .node.small .t{font-size:19px}
+#dbig .node.zone .t{font-size:19px}
+#dbig .colhead rect{fill:#141414;stroke:none}
+#dbig .colhead text{fill:#fff;font:600 17px Inter,Arial,sans-serif;text-anchor:middle}
+#dbig .lanelab{font:700 15px Inter,Arial,sans-serif;fill:#55534E;letter-spacing:.12em}
+#dbig .lane-cu .t,#dbig .link.lane-cu{}
+#dbig .link.dash{stroke-dasharray:6 5}
+#dbig[data-only=cu] .lane-fi,#dbig[data-only=fi] .lane-cu{opacity:.18}
+
+input.search{width:100%;max-width:420px;border:2px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;margin:6px 0 14px}
+.flow{stroke-dasharray:14 10;animation:fl 1s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-24}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.sim{background:#fff;border:2px dashed var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.sim .badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#141414;color:#fff;border-radius:6px;padding:2px 8px;margin-bottom:8px}
+table.al{border-collapse:collapse;width:100%;font-size:.9rem}
+table.al td,table.al th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+table.al tr.r-crit td:first-child{color:var(--bad);font-weight:700}table.al tr.r-maj td:first-child{color:#B26A00;font-weight:700}
+table.al tbody tr{cursor:pointer}table.al tbody tr:hover{background:#FFF4E8}
+.chip{display:inline-block;border-radius:999px;padding:4px 12px;font-size:.9rem;font-weight:600;margin:2px 4px 2px 0}
+.chip.ok{background:#EEF7EE;color:var(--ok)}.chip.ko{background:#FDECEA;color:var(--bad)}
+.ppl{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+button,input,summary{color:var(--ink);font-family:inherit}
+.btn{color:#141414}.btn.ghost{color:var(--ink)}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="logo">Supervision <b>V360</b></div><div class="dots" id="dots"></div></div></header>
+<main>
+
+<section class="step" id="s0">
+<p class="eyebrow">Bienvenue</p>
+<h1>La supervision V360 en 10 minutes</h1>
+<p class="lead">Imagine la tour de contrôle d’un aéroport : elle voit tout, repère les problèmes et dit à chacun quoi faire. La supervision V360 fait la même chose pour le réseau. V360 vient de « Vision 360 ».</p>
+<div class="three">
+<div><b>1. Surveiller</b>Des écrans montrent l’état du réseau en continu.</div>
+<div><b>2. Comprendre</b>Quand une alarme apparaît, on cherche d’où vient le problème.</div>
+<div><b>3. Faire réparer</b>On guide les techniciens, puis on vérifie que tout fonctionne.</div>
+</div>
+<p>Ce site te guide étape par étape. Tu n’as besoin de rien connaître avant.</p>
+<div class="nextbar"><span></span><button class="btn" data-next>Commencer ↓</button></div>
+</section>
+
+<section class="step" id="s1">
+<p class="eyebrow">Étape 1 sur 9 · Le grand schéma</p>
+<h2>Tous les équipements, du client jusqu’au cœur</h2>
+<p class="lead">C’est le schéma de la visite, remis au propre. À droite le client, à gauche le cœur du réseau. En haut le cuivre, en bas la fibre. Sous le schéma, les équipes qui surveillent chaque zone.</p>
+<div class="btns" id="bbig"></div>
+<div class="diag big"><svg id="dbig" viewBox="0 0 1200 735"></svg></div>
+<div class="say" id="say1">Clique sur un équipement, ou sur une équipe en bas du schéma.</div>
+<p style="color:var(--mut);font-size:.9rem;margin-top:10px">Représentation logique simplifiée : ce n’est pas la topologie exacte du réseau Orange.</p>
+</section>
+
+<section class="step" id="s2">
+<p class="eyebrow">Étape 2 sur 9 · Les équipes</p>
+<h2>Qui surveille quoi ?</h2>
+<p class="lead">Chaque partie du réseau est surveillée par une équipe de supervision. Une autre surveille l’électricité qui alimente tout. Clique sur une équipe.</p>
+<div class="diag"><svg id="d2" viewBox="0 0 900 330"></svg></div>
+<div class="say" id="say2">Clique sur une équipe, en bas du schéma.</div>
+<h3 style="margin-top:30px">Les trois personnes rencontrées</h3>
+<div class="ppl">
+<div class="tool"><b>Christophe</b><p>Organisation et pilotage de la supervision : il a présenté les différents métiers et comment ils se coordonnent. Intitulé officiel à confirmer.</p></div>
+<div class="tool"><b>Daniel</b><p>Supervision Accès : les équipements qui raccordent les clients (DSLAM, OLT) et leurs liens de collecte. Voir l’étape 3.</p></div>
+<div class="tool"><b>Cresence</b><p>Supervision Transmission : fibres, équipements SDH et WDM. Elle pilote aussi les techniciens sur le terrain. Voir l’étape 4.</p></div>
+</div>
+<div class="tip"><b>Et la supervision des services ?</b> Une autre équipe surveille la téléphonie, la télévision et les chaînes, les services liés aux Livebox et la qualité de service. Elle suit aussi les événements à forte audience, comme un grand match, pour repérer vite une baisse de qualité. Ses outils sont à l’étape 7.</div>
+<p style="color:var(--mut)">La supervision a une vision globale du réseau. Le BOA, lui, regarde surtout les incidents et les services des clients entreprises (étape 9).</p>
+</section>
+
+<section class="step" id="s3">
+<p class="eyebrow">Étape 3 sur 9 · Zoom sur l’accès</p>
+<h2>À l’intérieur d’un DSLAM ou d’un OLT</h2>
+<p class="lead">C’est l’équipement installé tout près des clients. Le <b>DSLAM</b> sert les lignes en cuivre, l’<b>OLT</b> sert la fibre. Voici un châssis comme on le voit dans les outils : des cartes, des alimentations et des liens de collecte.</p>
+<div class="btns" id="b3type"></div>
+<div class="diag"><svg id="d3" viewBox="0 0 900 335"></svg></div>
+<p style="margin:14px 0 4px"><b>Provoque une panne et regarde ce qui se passe :</b></p>
+<div class="btns" id="b3"></div>
+<div class="say res" id="say3">Choisis une panne.</div>
+<h3 style="margin-top:36px">Les trois protections</h3>
+<p>Une panne n’est pas toujours grave si l’équipement est protégé : deux alimentations, deux cartes de contrôle, deux liens de collecte. Compare trois montages, puis provoque une panne.</p>
+<div class="btns" id="bred"></div>
+<div class="diag"><svg id="dred" viewBox="0 0 900 235"></svg></div>
+<div class="btns" id="bred2"></div>
+<div class="say" id="sred"></div>
+<h3 style="margin-top:36px">Les technologies d’accès</h3>
+<div class="tools" id="tech"></div>
+</section>
+
+<section class="step" id="s4">
+<p class="eyebrow">Étape 4 sur 9 · Zoom sur la transmission</p>
+<h2>L’autoroute du réseau</h2>
+<p class="lead">La transmission transporte tout ce qui passe entre les équipements : Internet des particuliers, téléphonie mobile, liaisons des entreprises. Ce sont souvent les mêmes câbles de fibre optique.</p>
+<div class="diag"><svg id="d4" viewBox="0 0 900 300"></svg></div>
+<div class="btns" id="b4"></div>
+<div class="say res" id="say4">Essaie de couper le câble.</div>
+<div class="tip"><b>Comment on cherche la panne :</b> on regarde les alarmes aux deux bouts d’un tronçon. Le défaut se trouve entre les deux. Ensuite on se demande : c’est le câble, une carte, ou l’électricité ?</div>
+<h3 style="margin-top:36px">Les équipements de transmission, en détail</h3>
+<p style="color:var(--mut)">Clique sur un onglet, puis sur les éléments du schéma.</p>
+<div class="btns" id="t4tabs"></div>
+<div class="diag"><svg id="t4svg" viewBox="0 0 900 260"></svg></div>
+<div class="btns" id="t4b"></div>
+<div class="say" id="t4say"></div>
+<div id="t4x"></div>
+</section>
+
+<section class="step" id="s5">
+<p class="eyebrow">Étape 5 sur 9 · L’énergie</p>
+<h2>Sans électricité, rien ne marche</h2>
+<p class="lead">Tous les équipements ont besoin de courant. L’équipe énergie surveille l’électricité des sites, et aussi la météo (orages, foudre, vent) qui peut causer des coupures.</p>
+<div class="diag"><svg id="d5" viewBox="0 0 900 270"></svg></div>
+<div class="btns" id="b5"></div>
+<div class="say res" id="say5">Choisis un événement.</div>
+<p style="color:var(--mut);margin-top:14px">Cette partie reste à compléter avec l’équipe énergie : elle n’a pas été détaillée pendant l’immersion.</p>
+</section>
+
+<section class="step" id="s6">
+<p class="eyebrow">Étape 6 sur 9 · Simulation</p>
+<h2>Une coupure de fibre, du début à la fin</h2>
+<p class="lead">Un scénario fictif en 12 étapes. Appuie sur « Étape suivante » et observe qui intervient.</p>
+<div class="diag"><svg id="dsim" viewBox="0 0 900 400"></svg></div>
+<div class="btns"><button class="btn ghost" id="simprev">← Précédent</button><button class="btn" id="simnext">Étape suivante →</button><b id="simnum" style="align-self:center"></b></div>
+<div class="say res" id="simsay"></div>
+<div id="simw"></div>
+<div class="tip"><b>À retenir :</b> un équipement qui ne répond plus n’est pas forcément cassé. Plusieurs équipements qui tombent en même temps font plutôt penser à une cause commune, comme un câble. Ce scénario est une synthèse pédagogique, pas une procédure officielle.</div>
+<details><summary>Les mots à retenir</summary>
+<div class="words" style="margin-top:10px">
+<div><b>Abonné</b> : le client final.</div><div><b>DSLAM</b> : équipement d’accès pour le cuivre.</div><div><b>OLT</b> : équipement d’accès pour la fibre.</div><div><b>Collecte</b> : les liens qui relient l’accès au reste du réseau.</div><div><b>Transmission</b> : les « autoroutes » du réseau.</div><div><b>SDH, WDM</b> : deux techniques de transmission.</div><div><b>Alarme</b> : un signal envoyé par un équipement qui signale un problème.</div><div><b>Redondance</b> : un deuxième élément qui prend le relais si le premier tombe.</div><div><b>HO / HNO</b> : heures ouvrées / non ouvrées.</div>
+</div></details>
+</section>
+
+<section class="step" id="s7">
+<p class="eyebrow">Étape 7 sur 9 · Les outils</p>
+<h2>Les outils du superviseur</h2>
+<p class="lead">Le service utilise beaucoup d’outils. Voici ceux vus pendant l’immersion, classés selon ce qu’on veut faire.</p>
+<h3 style="margin-top:26px">MAESTRO, le robot qui prend les tickets en charge</h3>
+<p style="color:var(--mut)">MAESTRO automatise les premières étapes du traitement d’un ticket d’incident et fait gagner du temps aux superviseurs. Lance l’animation, ou clique sur une étape.</p>
+<div class="diag"><svg id="dmae" viewBox="0 0 900 300"></svg></div>
+<div class="btns"><button class="btn" id="maerun">▶ Lancer un ticket</button></div>
+<div class="say" id="maesay">Appuie sur « Lancer un ticket ».</div>
+<h3 style="margin-top:34px">Tous les outils</h3>
+<div class="btns" id="tl-f"></div>
+<div class="tools" id="tl"></div>
+<p style="color:var(--mut);margin-top:14px">La liste n’est pas complète : d’autres outils existent. Les rôles marqués « à confirmer » n’ont pas été détaillés pendant l’immersion.</p>
+</section>
+<section class="step" id="s8">
+<p class="eyebrow">Étape 8 sur 9 · Les alarmes</p>
+<h2>Comprendre les alarmes</h2>
+<p class="lead">Chaque alarme est un indice. Elle ne suffit pas toujours à trouver la cause principale. Cherche un mot ou clique sur une catégorie.</p>
+<input class="search" id="alsearch" placeholder="Chercher : LOS, AIS, carte, alimentation…">
+<div class="btns" id="alcat"></div>
+<div class="tools" id="alist"></div>
+</section>
+
+<section class="step" id="s9">
+<p class="eyebrow">Étape 9 sur 9 · Le BOA</p>
+<h2>Et le Back Office Accès dans tout ça ?</h2>
+<p class="lead">Le BOA traite les incidents sur les accès des clients entreprises. Les équipes de supervision et le BOA ont des vues différentes, qui se complètent.</p>
+<div class="tools" id="boa"></div>
+<h3 style="margin-top:30px">Exemple : une liaison louée à 2 Mbit/s en défaut (Transfix 2048)</h3>
+<p style="color:var(--mut)">Clique sur chaque étape. Scénario pédagogique, pas une procédure officielle applicable à toutes les liaisons Transfix.</p>
+<ol class="seq" id="seq"></ol>
+<h3 style="margin-top:30px">Ce que fait le BOA</h3>
+<div class="words"><div>Suivi des tickets</div><div>Diagnostic des accès</div><div>Coordination des équipes</div><div>Suivi des interventions</div><div>Escalades</div><div>Suivi du rétablissement</div><div>Prise en compte des engagements de service</div></div>
+<div class="nextbar"><span></span><button class="btn" id="restart">↑ Revenir en haut</button></div>
+</section>
+</main>
+<footer>Site fondé sur la journée d’immersion du 1er décembre 2026. Schémas simplifiés, exemples fictifs : aucune adresse IP, aucun nom de site ni donnée client. Descriptions pédagogiques, pas des procédures officielles.</footer>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);const NS='http://www.w3.org/2000/svg';
+function Diagram(svgId,nodes,links,onSelect){
+  const svg=$(svgId);svg.innerHTML='';const id=svgId.slice(1);
+  const d=document.createElementNS(NS,'defs');
+  d.innerHTML='<marker id="'+id+'-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8d8a83"/></marker>';svg.appendChild(d);
+  const by={};nodes.forEach(n=>by[n.id]=n);const L={},N={};
+  (links||[]).forEach(l=>{const a=by[l.from],b=by[l.to];const ax=a.x+a.w/2,ay=a.y+a.h/2,bx=b.x+b.w/2,cy=b.y+b.h/2;
+    const x1=ax<bx?a.x+a.w:a.x,x2=ax<bx?b.x:b.x+b.w;
+    const p=document.createElementNS(NS,'path');p.setAttribute('d','M'+x1+' '+ay+' L'+x2+' '+cy);p.setAttribute('class','link');if(l.arrow)p.setAttribute('marker-end','url(#'+id+'-a)');svg.appendChild(p);L[l.id]=p;
+    if(l.label){const t=document.createElementNS(NS,'text');t.setAttribute('class','lab');t.setAttribute('x',(x1+x2)/2);t.setAttribute('y',(ay+cy)/2-10);t.setAttribute('text-anchor','middle');t.textContent=l.label;svg.appendChild(t)}});
+  nodes.forEach(n=>{const g=document.createElementNS(NS,'g');g.setAttribute('class','node'+(n.cls?' '+n.cls:'')+(n.plain?' plain':''));
+    const r=document.createElementNS(NS,'rect');r.setAttribute('x',n.x);r.setAttribute('y',n.y);r.setAttribute('width',n.w);r.setAttribute('height',n.h);g.appendChild(r);
+    const t=document.createElementNS(NS,'text');t.setAttribute('class','t');t.setAttribute('x',n.x+n.w/2);t.setAttribute('text-anchor','middle');
+    t.setAttribute('y',n.top?n.y+24:n.y+(n.sub?n.h/2-2:n.h/2+6));t.textContent=n.t;g.appendChild(t);
+    if(n.sub){const s=document.createElementNS(NS,'text');s.setAttribute('class','s');s.setAttribute('x',n.x+n.w/2);s.setAttribute('y',n.y+n.h/2+18);s.setAttribute('text-anchor','middle');s.textContent=n.sub;g.appendChild(s)}
+    if(!n.plain){g.setAttribute('tabindex','0');g.onclick=()=>{api.clear();g.classList.add('sel');onSelect&&onSelect(n)};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick()}}}
+    svg.appendChild(g);N[n.id]=g});
+  const api={clear(){Object.values(N).forEach(e=>e.setAttribute('class',e.getAttribute('class').replace(/ ?(sel|bad|warn|good)\b/g,'')));Object.values(L).forEach(e=>e.setAttribute('class',e.getAttribute('class').replace(/ ?(bad|warn)\b/g,'')))},
+    mark(ids,k){(ids||[]).forEach(i=>{if(N[i])N[i].classList.add(k);if(L[i])L[i].classList.add(k)})}};
+  return api;
+}
+function buttons(el,list,onPick){el.innerHTML='';list.forEach((x,i)=>{const b=document.createElement('button');b.className='b';b.textContent=x.t;b.onclick=()=>{el.querySelectorAll('.b').forEach(y=>y.classList.remove('on'));b.classList.add('on');onPick(x,i)};el.appendChild(b)})}
+
+/* navigation */
+const N_STEPS=10;let cur=0;
+const dots=$('#dots');for(let i=0;i<N_STEPS;i++){const b=document.createElement('button');b.title=i?'Étape '+i:'Accueil';b.onclick=()=>go(i);dots.appendChild(b)}
+function go(i){cur=Math.max(0,Math.min(N_STEPS-1,i));$('#s'+cur).scrollIntoView({behavior:'smooth',block:'start'})}
+function setActive(i){cur=i;for(let k=0;k<N_STEPS;k++)dots.children[k].className=k===i?'on':(k<i?'done':'')}
+function onScroll(){let a=0;for(let k=0;k<N_STEPS;k++){if($('#s'+k).getBoundingClientRect().top<window.innerHeight*0.4)a=k}setActive(a)}
+addEventListener('scroll',onScroll,{passive:true});
+document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>go(cur+1));
+document.querySelectorAll('[data-prev]').forEach(b=>b.onclick=()=>go(cur-1));
+$('#restart').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+
+/* étape 1 : la chaîne */
+const CH=[
+ {id:'home',x:10,y:50,w:150,h:100,t:'Le client',sub:'maison, entreprise',info:'<b>Le client</b> (l’abonné). Sa box se connecte à Internet par une ligne : du cuivre (téléphone) ou de la fibre optique.'},
+ {id:'line',x:200,y:50,w:150,h:100,t:'La ligne',sub:'cuivre ou fibre',info:'<b>La ligne</b> qui part de chez le client. Cuivre : la vieille ligne téléphonique (ADSL). Fibre : un fil de verre, plus rapide (FTTH).'},
+ {id:'acc',x:390,y:50,w:150,h:100,t:'L’accès',sub:'DSLAM ou OLT',info:'<b>L’équipement d’accès</b>, installé près des clients. Il regroupe les lignes de beaucoup de clients. DSLAM pour le cuivre, OLT pour la fibre. On le détaille à l’étape 3.'},
+ {id:'tr',x:580,y:50,w:150,h:100,t:'La transmission',sub:'l’autoroute',info:'<b>La transmission</b> : les grandes « autoroutes » de fibre optique qui transportent les données sur de longues distances. On la détaille à l’étape 4.'},
+ {id:'core',x:770,y:50,w:120,h:100,t:'Le cœur',sub:'réseau IP',info:'<b>Le cœur du réseau (réseau IP).</b> Des routeurs, comme des aiguillages, envoient chaque donnée vers sa destination : Internet, un autre client, etc.'}
+];
+const CL=[['home','line'],['line','acc'],['acc','tr'],['tr','core']].map((p,i)=>({id:'c'+i,from:p[0],to:p[1],arrow:1}));
+/* étape 1 : le grand schéma */
+const BN=[
+ {id:'core',x:55,y:150,w:150,h:90,t:'Réseau IP',sub:'RBCI',info:'<b>Le réseau IP.</b> Des routeurs, comme des aiguillages, envoient chaque donnée vers sa destination. Le RBCI est le backbone IP multiservice évoqué pendant l’immersion. Supervisé par l’équipe IP, à Rennes.'},
+ {id:'ne',x:55,y:270,w:150,h:85,t:'NE',sub:'routeur de collecte',info:'<b>NE : routeur de collecte.</b> Sur les schémas de l’immersion, c’est l’équipement placé juste avant les équipements d’accès. Attention : dans les outils de supervision, « NE » veut aussi dire Network Element, c’est-à-dire n’importe quel équipement réseau.'},
+ {id:'trans',x:240,y:80,w:250,h:330,t:'Réseau de transmission',top:1,cls:'box',info:'<b>Le réseau de transmission.</b> Les « autoroutes » de fibre optique qui relient le cœur aux équipements d’accès. Trois techniques : WDM, SDH et PDH.'},
+ {id:'wdm',x:258,y:115,w:214,h:75,t:'WDM',sub:'plusieurs couleurs de lumière',info:'<b>WDM.</b> Envoie plusieurs signaux, de couleurs de lumière différentes, dans la même fibre. Une panne ici peut toucher beaucoup de services à la fois.'},
+ {id:'sdh',x:258,y:205,w:214,h:75,t:'SDH',sub:'boîtiers en chaîne',info:'<b>SDH.</b> Des boîtiers reliés en chaîne (par exemple cinq ADR155C), visibles dans l’outil IONOS NMS. Pour trouver un défaut, on compare les alarmes aux deux bouts d’un tronçon.'},
+ {id:'pdh',x:258,y:295,w:214,h:75,t:'PDH',sub:'technique plus ancienne',info:'<b>PDH.</b> Technique plus ancienne, pour de petits débits. Elle fait partie de la transmission.'},
+ {id:'mob',x:240,y:440,w:250,h:75,t:'Mobile · Entreprises',sub:'antennes, liaisons louées',cls:'small',info:'<b>Mobile et entreprises.</b> Les antennes de téléphonie mobile et les liaisons d’entreprises utilisent aussi la transmission, souvent dans les mêmes câbles. Un câble coupé peut donc toucher plusieurs services.'},
+ {id:'dslam',x:530,y:140,w:220,h:70,t:'DSLAM maître',sub:'cuivre (ADSL)',lane:'cu',info:'<b>DSLAM (Digital Subscriber Line Access Multiplexer).</b> Il raccorde beaucoup de clients en DSL sur le cuivre et regroupe leurs flux vers le réseau de collecte. On surveille ses cartes, ses ports et ses liens, dans BEM, BOBBY, 5520 AMS (Nokia) ou iMaster NCE (Huawei).'},
+ {id:'ratt',x:530,y:225,w:220,h:50,t:'Équipements rattachés',sub:'à confirmer',cls:'small',lane:'cu',info:'<b>Équipements rattachés.</b> De plus petits équipements dessinés sous le DSLAM maître sur la feuille. Rôle exact à confirmer avec l’équipe.'},
+ {id:'olt',x:530,y:345,w:220,h:70,t:'OLT',sub:'fibre (PON)',lane:'fi',info:'<b>OLT (Optical Line Terminal).</b> L’équipement d’accès de la fibre, côté opérateur. Chaque port PON alimente un arbre optique partagé entre plusieurs clients, et l’OLT dialogue avec leurs ONT.'},
+ {id:'cu',x:790,y:140,w:170,h:70,t:'Boucle locale',sub:'cuivre',lane:'cu',info:'<b>La boucle locale en cuivre.</b> La paire de cuivre téléphonique qui relie l’équipement d’accès au client (ADSL, VDSL). Le débit dépend de la longueur et de la qualité de la ligne.'},
+ {id:'co',x:790,y:345,w:170,h:70,t:'Coupleurs',sub:'réseau optique passif',lane:'fi',info:'<b>Coupleurs optiques.</b> Ils répartissent le signal d’un port PON vers plusieurs clients (par exemple 1 pour 32 ou 1 pour 64). Ce sont des équipements passifs : ils n’ont pas besoin d’électricité.'},
+ {id:'lb1',x:1000,y:145,w:180,h:60,t:'Modem · Livebox',lane:'cu',info:'<b>Modem ou Livebox.</b> L’équipement du client, branché sur la ligne de cuivre.'},
+ {id:'pc1',x:1000,y:225,w:180,h:55,t:'Téléphone · PC',cls:'small',lane:'cu',info:'<b>Téléphone et ordinateur.</b> Les appareils du client, derrière la Livebox.'},
+ {id:'pto',x:1000,y:350,w:180,h:60,t:'PTO + ONT',lane:'fi',info:'<b>PTO et ONT.</b> La prise optique chez le client (PTO) et l’ONT, qui termine la liaison optique et donne une interface utilisable par le client. Il peut être intégré à la box ou séparé.'},
+ {id:'lb2',x:1000,y:430,w:180,h:60,t:'Livebox, PC, TV',cls:'small',lane:'fi',info:'<b>Chez le client.</b> La Livebox et les appareils branchés derrière l’ONT.'},
+ {id:'zI',x:55,y:575,w:150,h:62,t:'IP',sub:'Rennes · HO/HNO',cls:'zone',zone:['core','ne'],info:'<b>Supervision IP.</b> Surveille le cœur du réseau. Une équipe à Rennes, en heures ouvrées et non ouvrées.'},
+ {id:'zT',x:240,y:575,w:250,h:62,t:'Transmission',sub:'Paris, Lyon, Toulouse, Nantes',cls:'zone',zone:['trans','wdm','sdh','pdh','mob'],info:'<b>Supervision Transmission.</b> Surveille les autoroutes : fibres, équipements SDH et WDM. Des équipes à Paris, Lyon, Toulouse et Nantes, en heures ouvrées et non ouvrées. Détail à l’étape 4.'},
+ {id:'zA',x:530,y:575,w:220,h:62,t:'Accès',sub:'Lille, Paris, Lyon',cls:'zone',zone:['dslam','ratt','olt'],info:'<b>Supervision Accès.</b> Surveille les DSLAM et les OLT : cartes, ports, liens. Des équipes à Lille, Paris et Lyon, en heures ouvrées et non ouvrées. Détail à l’étape 3.'},
+ {id:'zB',x:790,y:575,w:390,h:62,t:'Boucle locale',sub:'jusqu’au client · à confirmer',cls:'zone',zone:['cu','co','lb1','pc1','pto','lb2'],info:'<b>Boucle locale.</b> La partie entre l’équipement d’accès et le client. Relève d’équipes de boucle locale et d’intervention. Le libellé exact est à confirmer.'},
+ {id:'zE',x:55,y:655,w:1125,h:62,t:'Supervision Énergie : l’électricité de tous les sites',sub:'alimentation, météo (orages, foudre, vent) · équipe de Lyon',cls:'zone',zone:['core','ne','trans','wdm','sdh','pdh','mob','dslam','ratt','olt','cu','co','lb1','pc1','pto','lb2'],info:'<b>Supervision Énergie.</b> Surveille l’électricité des sites techniques et les événements qui la menacent. Sans courant, aucun équipement ne marche : c’est la couche sous tout le reste. Détail à l’étape 5.'}
+];
+const BL=[
+ {pts:[[130,240],[130,270]],dash:1},
+ {pts:[[205,312],[240,312]],arrow:1},
+ {pts:[[490,175],[530,175]],arrow:1,lane:'cu'},
+ {pts:[[490,380],[530,380]],arrow:1,lane:'fi',label:'10G',lx:510,ly:366},
+ {pts:[[750,175],[790,175]],lane:'cu'},
+ {pts:[[960,175],[1000,175]],lane:'cu'},
+ {pts:[[750,380],[790,380]],lane:'fi'},
+ {pts:[[960,380],[1000,380]],lane:'fi'},
+ {pts:[[640,210],[640,225]],lane:'cu',dash:1},
+ {pts:[[1090,205],[1090,225]],lane:'cu'},
+ {pts:[[1090,410],[1090,430]],lane:'fi'},
+ {pts:[[365,410],[365,440]],dash:1}
+];
+function Big(onSelect){
+ const svg=$('#dbig');svg.innerHTML='';
+ const mk=(tag,at,txt,parent)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;(parent||svg).appendChild(e);return e};
+ const d=mk('defs',{});d.innerHTML='<marker id="dbig-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8d8a83"/></marker>';
+ mk('rect',{x:40,y:60,width:1150,height:230,rx:14,fill:'#FFF6EA'});
+ mk('rect',{x:40,y:300,width:1150,height:250,rx:14,fill:'#EAF1FB'});
+ [['CUIVRE',175],['FIBRE',425]].forEach(([t,y])=>mk('text',{class:'lanelab',transform:'rotate(-90 26 '+y+')',x:26,y:y,'text-anchor':'middle'},t));
+ [['Cœur',55,150],['Transmission',240,250],['Accès',530,220],['Boucle locale',790,170],['Chez le client',1000,180]].forEach(([t,x,w])=>{const g=mk('g',{class:'colhead'});mk('rect',{x:x,y:12,width:w,height:36,rx:10},null,g);mk('text',{x:x+w/2,y:36},t,g)});
+ const L=[];
+ BL.forEach(l=>{const p=mk('path',{d:'M'+l.pts.map(q=>q.join(' ')).join(' L'),class:'link'+(l.dash?' dash':'')+(l.lane?' lane-'+l.lane:'')});if(l.arrow)p.setAttribute('marker-end','url(#dbig-a)');
+  if(l.label)mk('text',{class:'lab',x:l.lx,y:l.ly,'text-anchor':'middle'},l.label)});
+ const N={};
+ BN.forEach(n=>{const g=mk('g',{class:'node'+(n.cls?' '+n.cls:'')+(n.lane?' lane-'+n.lane:''),tabindex:0});
+  mk('rect',{x:n.x,y:n.y,width:n.w,height:n.h},null,g);
+  mk('text',{class:'t',x:n.x+n.w/2,y:n.top?n.y+26:n.y+(n.sub?n.h/2-2:n.h/2+7),'text-anchor':'middle'},n.t,g);
+  if(n.sub)mk('text',{class:'s',x:n.x+n.w/2,y:n.y+n.h/2+(n.h<60?14:18),'text-anchor':'middle'},n.sub,g);
+  g.onclick=()=>{api.clear();g.classList.add('sel');if(n.zone)n.zone.forEach(i=>N[i]&&N[i].classList.add('good'));onSelect(n)};
+  g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick()}};N[n.id]=g});
+ const api={clear(){Object.values(N).forEach(e=>e.setAttribute('class',e.getAttribute('class').replace(/ ?(sel|good)\b/g,'')))}};
+ return api;
+}
+const dBig=Big(n=>{$('#say1').innerHTML=n.info});
+buttons($('#bbig'),[{t:'Tout voir',o:''},{t:'Seulement le cuivre',o:'cu'},{t:'Seulement la fibre',o:'fi'}],x=>{$('#dbig').dataset.only=x.o});
+$('#bbig').firstChild.classList.add('on');
+
+/* étape 2 : les équipes */
+const T2=CH.map(n=>Object.assign({},n,{y:20,h:90}));
+T2.push(
+ {id:'zA',x:380,y:150,w:170,h:70,t:'Accès',sub:'supervision',cls:'zone',zone:['acc'],info:'<b>Supervision Accès.</b> Surveille les DSLAM et les OLT : leurs cartes, leurs ports, leurs liens. Des équipes à Lille, Paris et Lyon, en heures ouvrées et non ouvrées.'},
+ {id:'zT',x:570,y:150,w:170,h:70,t:'Transmission',sub:'supervision',cls:'zone',zone:['tr'],info:'<b>Supervision Transmission.</b> Surveille les « autoroutes » : fibres, équipements SDH et WDM. Des équipes à Paris, Lyon, Toulouse et Nantes, en heures ouvrées et non ouvrées.'},
+ {id:'zI',x:760,y:150,w:130,h:70,t:'IP',sub:'supervision',cls:'zone',zone:['core','ne'],info:'<b>Supervision IP.</b> Surveille le cœur du réseau. Une équipe à Rennes, en heures ouvrées et non ouvrées.'},
+ {id:'zE',x:10,y:240,w:880,h:60,t:'Supervision Énergie (environnement technique) : l’électricité sous tout le réseau',cls:'zone',zone:['home','line','acc','tr','core'],info:'<b>Supervision Énergie.</b> Surveille l’électricité des sites et les événements qui la menacent (météo, foudre, vent). Une équipe à Lyon. On la détaille à l’étape 5.'}
+);
+let d2;d2=Diagram('#d2',T2,CL,n=>{$('#say2').innerHTML=n.info;if(n.zone)d2.mark(n.zone,'good')});
+// les maillons du haut ne répondent pas : ils sont décoratifs ici
+document.querySelectorAll('#d2 .node').forEach((g,i)=>{if(i<5){g.style.cursor='default';g.onclick=null}});
+
+/* étape 3 : l'accès (châssis réaliste) */
+let kind='nokia';
+const SLOT='Une carte avec ses ports : chaque client est branché sur un port. Si la carte tombe, ses clients sont touchés.';
+const COMMON=[
+ {id:'pa',x:15,y:205,w:200,h:50,t:'Alimentation A',cls:'small',info:'<b>Alimentation A.</b> L’équipement a besoin de courant, en général −48 V. Il en a deux : si l’une tombe, l’autre prend le relais.'},
+ {id:'pb',x:225,y:205,w:200,h:50,t:'Alimentation B',cls:'small',info:'<b>Alimentation B.</b> Elle prend le relais si l’alimentation A tombe.'},
+ {id:'u1',x:470,y:205,w:190,h:50,t:'Collecte 1',sub:'lien vers l’autoroute',cls:'small',info:'<b>Lien de collecte 1.</b> Il relie l’équipement à la transmission. Il est souvent doublé.'},
+ {id:'u2',x:670,y:205,w:190,h:50,t:'Collecte 2',sub:'lien de secours',cls:'small',info:'<b>Lien de collecte 2.</b> Le deuxième lien : il garde le service si le premier est coupé, à condition que les chemins soient indépendants.'},
+ {id:'tr',x:470,y:285,w:390,h:42,t:'↓ vers la transmission',plain:1}
+];
+const CHAS={
+ nokia:{title:'Nokia 7360 ISAM FX-16',nodes:()=>[
+  {id:'box',x:0,y:8,w:900,h:262,t:'Châssis Nokia 7360 ISAM FX-16',top:1,cls:'box',plain:1},
+  {id:'ctl',x:10,y:40,w:158,h:150,t:'Contrôle',top:1,cls:'zone',plain:1},
+  {id:'nta',x:17,y:78,w:68,h:100,t:'NTA',sub:'contrôle',info:'<b>NT-A (Network Termination).</b> Carte de contrôle, de commutation et d’agrégation : elle relie les cartes de service au réseau de collecte. Référence observée : FANT-F.'},
+  {id:'ntb',x:93,y:78,w:68,h:100,t:'NTB',sub:'contrôle',info:'<b>NT-B.</b> Seconde carte de contrôle : elle prend le relais si NT-A tombe.'},
+  {id:'lts',x:174,y:40,w:716,h:150,t:'Cartes abonnés (LT1 à LT16)',top:1,cls:'zone',plain:1},
+  ...Array.from({length:16},(_,i)=>({id:'lt'+(i+1),x:182+i*44,y:78,w:40,h:100,t:String(i+1),cls:'slot',info:'<b>Carte LT '+(i+1)+' (Line Termination).</b> '+SLOT+' Références observées pendant l’immersion : FWLT-C et FELT-B.'}))
+ ].concat(COMMON),bad:'lt5',deg:'lt9',all:['nta','ntb','pa','pb','u1','u2']},
+ huawei:{title:'Huawei MA5800-X17',nodes:()=>[
+  {id:'box',x:0,y:8,w:900,h:262,t:'Châssis Huawei MA5800-X17 : 17 emplacements de service, 2 de contrôle',top:1,cls:'box',plain:1},
+  {id:'c1',x:15,y:50,w:76,h:130,t:'CSHF',sub:'empl. 1',info:'<b>CSHF (Combo PON).</b> Carte de service optique : GPON et XGS-PON selon les modules. Observée à l’emplacement 1. '+SLOT},
+  {id:'c2',x:97,y:50,w:76,h:130,t:'CSHF',sub:'empl. 3',info:'<b>CSHF.</b> Observée à l’emplacement 3. '+SLOT},
+  {id:'c3',x:179,y:50,w:76,h:130,t:'CSHF',sub:'empl. 5',info:'<b>CSHF.</b> Observée à l’emplacement 5. '+SLOT},
+  {id:'free',x:264,y:50,w:190,h:130,t:'autres emplacements',sub:'non observés',cls:'slot empty',info:'<b>Autres emplacements.</b> Le MA5800-X17 en offre 17 pour les cartes de service. Les capacités maximales dépendent des cartes et de la version matérielle.'},
+  {id:'m1',x:467,y:50,w:84,h:130,t:'MPLB',sub:'empl. 9',info:'<b>MPLB.</b> Carte principale de contrôle, de commutation et d’agrégation. Observée à l’emplacement 9, avec une seconde à l’emplacement 10 : redondance du contrôle. Elle a des ports de collecte GE/10GE selon la référence.'},
+  {id:'m2',x:557,y:50,w:84,h:130,t:'MPLB',sub:'empl. 10',info:'<b>MPLB (seconde).</b> Emplacement 10. Elle prend le relais si la première tombe.'},
+  {id:'n1',x:652,y:50,w:110,h:130,t:'NCEB',sub:'empl. 11 · collecte',info:'<b>NCEB.</b> Carte de collecte Ethernet haute capacité, observée à l’emplacement 11. Ses ports exacts sont à valider dans la documentation du constructeur.'}
+ ].concat(COMMON.map(n=>n.id==='pa'?Object.assign({},n,{t:'PILA A',sub:'alimentation · empl. 20'}):n.id==='pb'?Object.assign({},n,{t:'PILA B',sub:'alimentation · empl. 21'}):n)),bad:'c2',deg:'c3',all:['m1','m2','n1','pa','pb','u1','u2']}
+};
+let d3,pannes=[];
+function draw3(){const k=CHAS[kind];d3=Diagram('#d3',k.nodes(),[],n=>{$('#say3').innerHTML=n.info});$('#say3').className='say';$('#say3').textContent='Clique sur une carte, une alimentation ou un lien pour comprendre, ou provoque une panne ci-dessous.';
+ const P=[
+  {t:'Une carte tombe',bad:[k.bad],r:'<b>Seuls les clients branchés sur cette carte perdent le service.</b> Les autres cartes continuent de fonctionner. Il faut remplacer la carte.'},
+  {t:'Un lien de collecte est coupé',bad:['u1'],good:['u2'],r:'<b>Si le lien est doublé, l’autre prend le relais</b> et personne ne s’en aperçoit. Sinon, tous les clients de l’équipement sont coupés. Un câble coupé relève de la transmission.'},
+  {t:'Une alimentation s’arrête',bad:['pa'],good:['pb'],r:'<b>L’alimentation B prend le relais</b> : le service continue. Mais il faut réparer vite, avant que la deuxième tombe aussi.'},
+  {t:'L’équipement ne répond plus',warn:k.all,r:'<b>On ne sait pas encore ce qui est cassé.</b> Ne pas répondre ne veut pas dire « en panne » : le lien, l’électricité ou la gestion à distance peuvent être en cause. On vérifie les trois avant de conclure.'},
+  {t:'Un défaut en dégradé',warn:[k.deg],r:'<b>Le plus difficile à reconnaître.</b> L’équipement n’est pas tombé : seuls certains clients sont gênés (par exemple ceux d’une carte ou de quelques ports). Quand le ticket est créé en « dégradé », le défaut disparaît de la vue et il peut falloir du temps pour trouver où il se trouve. On compare les clients touchés pour remonter à la carte, au port ou au lien en cause.'}
+ ];
+ buttons($('#b3'),P,x=>{d3.clear();d3.mark(x.bad,'bad');d3.mark(x.warn,'warn');d3.mark(x.good,'good');$('#say3').className='say res';$('#say3').innerHTML=x.r})}
+buttons($('#b3type'),[{t:'Châssis Nokia (ISAM FX-16)',k:'nokia'},{t:'Châssis Huawei (MA5800-X17)',k:'huawei'}],x=>{kind=x.k;draw3()});
+$('#b3type').firstChild.click();
+
+/* étape 4 : transmission */
+const N4=[
+ {id:'fix',x:10,y:20,w:210,h:70,t:'Internet des particuliers',sub:'équipements d’accès',plain:1},
+ {id:'mob',x:10,y:115,w:210,h:70,t:'Téléphonie mobile',sub:'antennes 3G, 4G, 5G',plain:1},
+ {id:'ent',x:10,y:210,w:210,h:70,t:'Liaisons d’entreprises',sub:'liaisons louées',plain:1},
+ {id:'cab',x:300,y:20,w:290,h:260,t:'Fibre et transmission',top:1,cls:'zone',info:'<b>Un seul câble, plusieurs services.</b> Un même câble de fibre peut porter à la fois Internet, le mobile et des liaisons d’entreprises. C’est ce qui fait de la transmission un support « transversal ».'},
+ {id:'core',x:670,y:90,w:220,h:120,t:'Le cœur du réseau',sub:'réseau IP',plain:1}
+];
+const L4=[{id:'a',from:'fix',to:'cab'},{id:'b',from:'mob',to:'cab'},{id:'c',from:'ent',to:'cab'},{id:'d',from:'cab',to:'core'}];
+const d4=Diagram('#d4',N4,L4,n=>{$('#say4').className='say';$('#say4').innerHTML=n.info});
+buttons($('#b4'),[{t:'Couper le câble',bad:['cab','d'],warn:['fix','mob','ent'],r:'<b>Les trois services sont touchés en même temps.</b> Quand plusieurs services tombent d’un coup, on pense d’abord à un problème de transmission, avant de traiter chaque service un par un.'},{t:'Tout va bien',r:'Tout circule : Internet, mobile et liaisons d’entreprises.'}],x=>{d4.clear();d4.mark(x.bad,'bad');d4.mark(x.warn,'warn');$('#say4').className='say res';$('#say4').innerHTML=x.r});
+
+/* étape 5 : énergie */
+const N5=[
+ {id:'pub',x:10,y:100,w:170,h:90,t:'Réseau électrique',sub:'fournisseur',info:'<b>Le réseau électrique public.</b> En cas de coupure, on oriente vers les équipes compétentes, et éventuellement le fournisseur d’électricité (Enedis).'},
+ {id:'site',x:240,y:100,w:170,h:90,t:'Le site technique',sub:'local des équipements',info:'<b>Le site technique</b> où se trouvent les équipements. C’est lui que la foudre, le vent ou une coupure peuvent frapper.'},
+ {id:'alim',x:470,y:100,w:190,h:90,t:'L’alimentation',sub:'souvent doublée',info:'<b>L’alimentation</b> des équipements. En général, elle est doublée : deux cartes d’alimentation, pour qu’une panne ne coupe pas le service.'},
+ {id:'eq',x:720,y:100,w:170,h:90,t:'Les équipements',sub:'accès, transmission',info:'<b>Les équipements</b> d’accès et de transmission, qui ont besoin de courant pour fonctionner.'},
+ {id:'met',x:240,y:10,w:170,h:60,t:'La météo',sub:'orage, foudre, vent',cls:'zone',info:'<b>La météo.</b> L’outil Prescri affiche la carte de vigilance. Orages, foudre et vent violent précèdent souvent des coupures.'}
+];
+const L5=[{id:'e1',from:'pub',to:'site',arrow:1},{id:'e2',from:'site',to:'alim',arrow:1},{id:'e3',from:'alim',to:'eq',arrow:1}];
+const d5=Diagram('#d5',N5,L5,n=>{$('#say5').className='say';$('#say5').innerHTML=n.info});
+buttons($('#b5'),[
+ {t:'Orage annoncé',warn:['met','site'],r:'<b>On anticipe.</b> La vigilance météo alerte l’équipe : elle se prépare à des alarmes d’électricité ou à des équipements qui ne répondent plus.'},
+ {t:'Coupure d’électricité',bad:['pub','e1'],warn:['site'],r:'<b>Le site n’est plus alimenté.</b> On mesure l’impact, on oriente vers les équipes compétentes et éventuellement le fournisseur d’électricité, puis on vérifie le retour du courant.'},
+ {t:'Une alimentation tombe',warn:['alim'],r:'<b>Le service continue</b> : la deuxième alimentation prend le relais. Mais il faut remplacer la carte vite, avant que la deuxième ne tombe aussi.'}
+],x=>{d5.clear();d5.mark(x.bad,'bad');d5.mark(x.warn,'warn');$('#say5').className='say res';$('#say5').innerHTML=x.r});
+
+/* ---- redondance ---- */
+const RS=[{t:'1 carte · 1 lien',c:1,l:1},{t:'1 carte · 2 liens',c:1,l:2},{t:'2 cartes · 2 liens',c:2,l:2}];
+let rsel=RS[0],dRed;
+const RINTRO='<b>SPOF</b> (Single Point of Failure) : un point unique de défaillance, c’est un élément dont la panne coupe tout. Ajouter un deuxième lien peut coûter moins cher qu’ajouter une deuxième carte de contrôle, mais deux liens branchés sur une seule carte ne protègent pas contre la panne de cette carte.';
+function drawRed(){
+ const c1y=(rsel.c===1&&rsel.l===2)?88:45;
+ const nodes=[
+  {id:'eq',x:10,y:5,w:440,h:225,t:'Équipement d’accès',top:1,cls:'box',plain:1},
+  {id:'c1',x:30,y:c1y,w:170,h:70,t:'Carte de contrôle',sub:rsel.c>1?'carte 1':'une seule carte',info:'<b>Carte de contrôle.</b> Elle pilote l’équipement et relie les cartes de service aux liens de collecte.'},
+  {id:'l1',x:250,y:45,w:170,h:70,t:'Lien 1',sub:'collecte',info:'<b>Lien de collecte 1.</b> Il porte le trafic vers la transmission.'},
+  {id:'tr',x:690,y:60,w:200,h:110,t:'Transmission',plain:1}];
+ const links=[{id:'k1',from:'c1',to:'l1'},{id:'k3',from:'l1',to:'tr'}];
+ if(rsel.c===2)nodes.push({id:'c2',x:30,y:130,w:170,h:70,t:'Carte de contrôle',sub:'carte 2',info:'<b>Seconde carte de contrôle.</b> Elle peut prendre le relais selon la configuration de protection.'});
+ if(rsel.l===2){nodes.push({id:'l2',x:250,y:130,w:170,h:70,t:'Lien 2',sub:'collecte',info:'<b>Lien de collecte 2.</b> Il garde le service si le lien 1 est coupé, si les chemins sont indépendants.'});links.push({id:'k2',from:rsel.c===2?'c2':'c1',to:'l2'},{id:'k4',from:'l2',to:'tr'})}
+ dRed=Diagram('#dred',nodes,links,n=>{$('#sred').className='say';$('#sred').innerHTML=n.info});
+ $('#sred').className='say';$('#sred').innerHTML=RINTRO;
+}
+buttons($('#bred'),RS,x=>{rsel=x;drawRed();$('#bred2').querySelectorAll('.b').forEach(y=>y.classList.remove('on'))});
+$('#bred').firstChild.click();
+buttons($('#bred2'),[{t:'Un lien est coupé',f:'lien'},{t:'La carte de contrôle tombe',f:'carte'}],x=>{
+ dRed.clear();let r;
+ if(x.f==='lien'){dRed.mark(['l1','k1','k3'],'bad');
+  if(rsel.l===2){dRed.mark(['l2','k2','k4'],'good');r='<b>Protégé.</b> Le lien 2 garde le service, à condition que les deux chemins soient indépendants.'}
+  else{dRed.mark(['tr'],'warn');r='<b>Coupure.</b> Un seul lien : sa perte coupe tous les clients de l’équipement.'}}
+ else{dRed.mark(['c1'],'bad');
+  if(rsel.c===2){dRed.mark(['c2'],'good');r='<b>Protégé.</b> La seconde carte peut prendre le relais. La bascule dépend de la configuration de protection.'}
+  else{dRed.mark(['l1','l2','tr'],'warn');r='<b>Coupure.</b> La carte de contrôle est un SPOF'+(rsel.l===2?' : les deux liens partent de cette seule carte, donc ils ne protègent pas contre sa panne.':'.')}}
+ $('#sred').className='say res';$('#sred').innerHTML=r});
+
+/* ---- technologies d'accès ---- */
+$('#tech').innerHTML=[
+ ['ADSL','Données sur une paire de cuivre téléphonique. Le débit dépend de la longueur et de la qualité de la ligne.'],
+ ['VDSL','DSL à plus haut débit, surtout sur les lignes courtes.'],
+ ['FTTH (Fiber To The Home)','La fibre arrive jusqu’au logement ou au local de l’abonné.'],
+ ['GPON','Réseau optique passif : environ 2,488 Gbit/s en descendant et 1,244 Gbit/s en montant, partagés entre les clients du même arbre PON.'],
+ ['XGS-PON','Environ 10 Gbit/s dans les deux sens. Il peut cohabiter avec le GPON grâce à des longueurs d’onde différentes.']
+].map(t=>'<div class="tool"><b>'+t[0]+'</b><p>'+t[1]+'</p></div>').join('');
+
+/* ---- transmission : onglets ---- */
+const T4={
+ wdm:{h:260,draw(){
+  const cols=['#E53935','#1E88E5','#43A047','#FB8C00'];let h='';
+  cols.forEach((c,i)=>{const y=55+i*50;h+='<path class="flow" d="M20 '+y+' L250 '+y+'" stroke="'+c+'" stroke-width="6" fill="none"/><path class="flow" d="M650 '+y+' L880 '+y+'" stroke="'+c+'" stroke-width="6" fill="none"/>';h+='<path class="flow" d="M350 '+(112+i*10)+' L550 '+(112+i*10)+'" stroke="'+c+'" stroke-width="5" fill="none"/>'});
+  h+='<rect x="250" y="25" width="100" height="205" rx="12" fill="#fff" stroke="#8d8a83" stroke-width="2.5"/><text x="300" y="120" text-anchor="middle" font-family="Inter,Arial" font-weight="600" font-size="16">Multi-</text><text x="300" y="140" text-anchor="middle" font-family="Inter,Arial" font-weight="600" font-size="16">plexeur</text>';
+  h+='<rect x="550" y="25" width="100" height="205" rx="12" fill="#fff" stroke="#8d8a83" stroke-width="2.5"/><text x="600" y="120" text-anchor="middle" font-family="Inter,Arial" font-weight="600" font-size="16">Démulti-</text><text x="600" y="140" text-anchor="middle" font-family="Inter,Arial" font-weight="600" font-size="16">plexeur</text>';
+  h+='<rect x="350" y="104" width="200" height="52" rx="26" fill="none" stroke="#8d8a83" stroke-width="3" stroke-dasharray="3 0"/><text x="450" y="185" text-anchor="middle" font-family="Inter,Arial" font-size="15" fill="#55534E">une seule fibre</text>';
+  $('#t4svg').innerHTML=h;
+  $('#t4say').className='say';$('#t4say').innerHTML='<b>WDM (Wavelength Division Multiplexing).</b> Plusieurs signaux optiques indépendants, chacun sur sa longueur d’onde (sa « couleur »), voyagent dans la même fibre. Le multiplexeur les regroupe au départ, le démultiplexeur les sépare à l’arrivée.';
+  $('#t4x').innerHTML='<div class="tools" style="margin-top:12px"><div class="tool"><b>CWDM</b><p>Espacement relativement large entre les longueurs d’onde.</p></div><div class="tool"><b>DWDM</b><p>Espacement plus réduit : plus de canaux sur la même fibre.</p></div></div>'}},
+ sdh:{h:175,draw(){
+  const N=[
+   {id:'a',x:0,y:30,w:114,h:90,t:'Client',sub:'équipement',info:'<b>Équipement du client.</b> Il envoie un circuit E1.'},
+   {id:'b',x:131,y:30,w:114,h:90,t:'E1',sub:'2 Mbit/s',info:'<b>Circuit E1.</b> Circuit numérique à 2 048 kbit/s, associé à des liaisons louées historiques et à des équipements de téléphonie.'},
+   {id:'c',x:262,y:30,w:114,h:90,t:'Mux SDH',sub:'multiplexeur',info:'<b>Multiplexeur SDH.</b> Il place le circuit E1 dans un conteneur VC-12, au sein d’une trame SDH. Exemple : le Sagemcom ADR155C.'},
+  {id:'d',x:393,y:30,w:114,h:90,t:'Réseau',sub:'transmission',info:'<b>Réseau de transmission.</b> Il transporte la trame SDH de bout en bout.'},
+   {id:'e',x:524,y:30,w:114,h:90,t:'Mux SDH',sub:'distant',info:'<b>Multiplexeur distant.</b> Il extrait le circuit E1 de la trame.'},
+   {id:'f',x:655,y:30,w:114,h:90,t:'E1',sub:'2 Mbit/s',info:'<b>Circuit E1</b> restitué à l’autre bout.'},
+   {id:'g',x:786,y:30,w:114,h:90,t:'Client',sub:'distant',info:'<b>Équipement distant.</b> Le client est relié à son autre site.'}];
+  Diagram('#t4svg',N,'abcdef'.split('').map((x,i)=>({id:'q'+i,from:x,to:'bcdefg'[i],arrow:1})),n=>{$('#t4say').className='say';$('#t4say').innerHTML=n.info});
+  $('#t4say').className='say';$('#t4say').innerHTML='Voici le transport d’une liaison louée. Clique sur chaque élément.';
+  $('#t4x').innerHTML='<div class="tools" style="margin-top:12px"><div class="tool"><b>SDH</b><p>Synchronous Digital Hierarchy : multiplexe et transporte des circuits numériques de façon synchrone.</p></div><div class="tool"><b>Niveaux</b><p>STM-1 : 155,52 Mbit/s · STM-4 : 622,08 Mbit/s · STM-16 : 2,48832 Gbit/s · STM-64 : 9,95328 Gbit/s.</p></div><div class="tool"><b>STM-1 et E1</b><p>Un STM-1 peut transporter jusqu’à 63 circuits E1, avec un multiplexage adapté.</p></div><div class="tool"><b>PDH</b><p>Plesiochronous Digital Hierarchy : ancienne hiérarchie, utilisée notamment pour les circuits E1.</p></div></div>'}},
+ adr:{h:305,draw(){
+  const S=[['A · 4EFE','4 Fast Ethernet','<b>Slot A.</b> Carte 4EFE, avec quatre interfaces Fast Ethernet.'],['B · carte SDH','réf. à confirmer','<b>Slot B.</b> Carte de transmission SDH. Référence à confirmer.'],['C · vide','','<b>Slot C.</b> Emplacement vide.'],['D · S1.1','interface STM-1','<b>Slot D.</b> Carte S1.1 : interface de transmission STM-1.']];
+  const N=S.map((x,i)=>({id:'s'+i,x:i*230,y:15,w:210,h:100,t:x[0],sub:x[1],cls:i===2?'slot empty':'slot',info:x[2]}));
+  const I=[['E1 INPUT','entrée des circuits E1'],['E1 OUTPUT','sortie des circuits E1'],['ETH','interface Ethernet'],['SYNC','synchronisation'],['MNGT','management'],['COMM','communication'],['AUX','interface auxiliaire'],['TR','transmission'],['REC','réception'],['ACK','acquittement'],['LOOPS','fonctions de bouclage'],['POWER','alimentation'],['FAN','ventilation']];
+  I.forEach((x,i)=>N.push({id:'i'+i,x:(i%7)*130,y:i<7?135:185,w:120,h:40,t:x[0],cls:'small',info:'<b>'+x[0]+'.</b> '+x[1].charAt(0).toUpperCase()+x[1].slice(1)+'.'}));
+  const M=[['Shelf View','Vue du châssis et des cartes installées.'],['Current Alarms','Alarmes courantes.'],['Event Logs','Historique des événements.'],['2M Ports','Paramètres et alarmes d’un port 2 Mbit/s (E1). Les niveaux observés sont HPA (adaptation du chemin d’ordre supérieur), LPT (terminaison du chemin d’ordre inférieur) et PPI (interface physique PDH) : ils aident à distinguer un défaut du signal physique d’un défaut de son transport dans le SDH.']];
+  M.forEach((x,i)=>N.push({id:'m'+i,x:i*230,y:250,w:210,h:45,t:x[0],cls:'zone small',info:'<b>Menu '+x[0]+'.</b> '+x[1]}));
+  Diagram('#t4svg',N,[],n=>{$('#t4say').className='say';$('#t4say').innerHTML=n.info});
+  $('#t4say').className='say';$('#t4say').innerHTML='<b>Sagemcom ADR155C</b> : multiplexeur SDH STM-1 (155,52 Mbit/s) qui transporte notamment des circuits E1. En haut les cartes, au milieu les interfaces, en bas les menus de l’interface web. Clique sur un élément.';
+  $('#t4x').innerHTML=''}},
+ optix:{h:200,draw(){
+  const D=[['MR4','multiplexage optique','<b>MR4.</b> Carte associée au multiplexage et démultiplexage optique. Caractéristiques exactes à vérifier.'],['vide','','<b>Slot 2.</b> Emplacement vide.'],['F2LQM2','','<b>F2LQM2.</b> Carte de traitement et de transport des signaux optiques. Fonctions précises à confirmer dans la documentation Huawei.'],['LQM2','','<b>LQM2.</b> Carte de traitement et de transport des signaux optiques. Débits et interfaces à confirmer.'],['LQM2','','<b>LQM2.</b> Carte de traitement et de transport des signaux optiques. Débits et interfaces à confirmer.'],['LQM2','','<b>LQM2.</b> Carte de traitement et de transport des signaux optiques. Débits et interfaces à confirmer.'],['MR4','multiplexage optique','<b>MR4.</b> Carte associée au multiplexage et démultiplexage optique. Caractéristiques exactes à vérifier.'],['SCC','contrôle','<b>SCC.</b> Carte de contrôle et de gestion de l’équipement.'],['PIUB','alimentation','<b>PIUB.</b> Carte d’alimentation électrique. Deux sont présentes dans le châssis observé.'],['PIUB','alimentation','<b>PIUB.</b> Seconde carte d’alimentation.'],['FANB','ventilation','<b>FANB.</b> Module de ventilation.']];
+  const N=D.map((x,i)=>({id:'o'+i,x:i*82,y:30,w:76,h:130,t:x[0],sub:'slot '+(i+1),cls:x[0]==='vide'?'slot empty':'slot',info:x[2]}));
+  Diagram('#t4svg',N,[],n=>{$('#t4say').className='say';$('#t4say').innerHTML=n.info});
+  $('#t4say').className='say';$('#t4say').innerHTML='<b>Équipement WDM Huawei (OptiX 1800, référence à confirmer)</b>, vu dans iMaster NCE : 11 emplacements, tels qu’observés. Les ports physiques ne sont pas dessinés, car ils n’étaient pas visibles.';
+  $('#t4x').innerHTML=''}},
+ ionos:{h:190,draw(){
+  const names='ABCDE';let st='ok';
+  const N=names.split('').map((x,i)=>({id:'e'+i,x:i*180,y:50,w:140,h:80,t:'Équipement '+x,sub:'fictif'}));
+  const L=[0,1,2,3].map(i=>({id:'k'+i,from:'e'+i,to:'e'+(i+1)}));
+  const state={ok:'Opérationnel (vert).',bad:'Défaut : alarme active (rouge).',lost:'Perte de supervision (bleu) : le système de gestion ne voit plus l’équipement.'};
+  let dd;function paint(k){dd.clear();st=k;if(k==='ok')dd.mark(names.split('').map((x,i)=>'e'+i),'good');
+   if(k==='bad'){dd.mark(['e0','e1','e4','e3'],'good');dd.mark(['e2','k1','k2'],'bad')}
+   if(k==='lost'){dd.mark(['e0','e1','e3','e4'],'good');dd.mark(['e2'],'warn')}
+   $('#t4say').className='say res';$('#t4say').innerHTML=k==='ok'?'<b>Tout va bien.</b> Tous les équipements sont verts.':k==='bad'?'<b>Un défaut.</b> L’équipement C est rouge. On regarde les alarmes aux deux bouts du tronçon pour localiser le défaut, puis on cherche : câble, carte, module ou alimentation ?':'<b>Perte de supervision.</b> Ce n’est pas forcément une coupure du trafic : le réseau de management peut être en cause. Attention : le bleu peut aussi signifier une simple sélection dans certaines interfaces, la légende exacte est à vérifier.'}
+  dd=Diagram('#t4svg',N,L,n=>{$('#t4say').className='say';$('#t4say').innerHTML='<b>'+n.t+'.</b> État : '+state[st]+(st==='bad'?' Alarme fictive : LOS (perte de signal) côté ligne.':'')});
+  buttons($('#t4b'),[{t:'Tout va bien',k:'ok'},{t:'Un équipement en défaut',k:'bad'},{t:'Perte de supervision',k:'lost'}],x=>paint(x.k));
+  $('#t4b').firstChild.click();
+  $('#t4x').innerHTML='<div class="sim"><span class="badge">Topologie fictive</span> Inspirée de l’outil IONOS NMS : des équipements reliés en chaîne, avec des couleurs d’état. Vert : opérationnel. Rouge : défaut. Bleu : perte de supervision.</div>'}}
+};
+const T4L={wdm:'WDM',sdh:'SDH et liaison louée',adr:'Châssis ADR155C',optix:'Châssis WDM Huawei',ionos:'Topologie SDH (fictive)'};
+function showT4(k){const t=T4[k];$('#t4svg').setAttribute('viewBox','0 0 900 '+t.h);$('#t4b').innerHTML='';$('#t4x').innerHTML='';t.draw()}
+buttons($('#t4tabs'),Object.keys(T4L).map(k=>({t:T4L[k],k})),x=>showT4(x.k));
+$('#t4tabs').firstChild.click();
+
+/* ---- simulation ---- */
+const SN=[
+ {id:'ne',x:0,y:130,w:140,h:80,t:'NE',sub:'collecte',plain:1},
+ {id:'fib',x:200,y:130,w:190,h:80,t:'Fibre de collecte',sub:'câble',info:'<b>La fibre de collecte.</b> Le câble qui relie le routeur de collecte aux équipements d’accès. Il relève de la transmission.'},
+ {id:'d1',x:470,y:20,w:170,h:80,t:'DSLAM A',sub:'fictif',plain:1},
+ {id:'d2',x:470,y:130,w:170,h:80,t:'DSLAM B',sub:'fictif',plain:1},
+ {id:'o1',x:470,y:240,w:170,h:80,t:'OLT C',sub:'fictif',plain:1},
+ {id:'cl',x:730,y:130,w:160,h:80,t:'Clients',sub:'des 3 équipements',plain:1},
+ {id:'ac',x:0,y:335,w:170,h:60,t:'Accès',sub:'supervision',cls:'zone',plain:1},
+ {id:'tr',x:182,y:335,w:190,h:60,t:'Transmission',sub:'supervision',cls:'zone',plain:1},
+ {id:'te',x:384,y:335,w:170,h:60,t:'Technicien terrain',cls:'zone',plain:1},
+ {id:'boa',x:566,y:335,w:140,h:60,t:'BOA',cls:'zone',plain:1},
+ {id:'pi',x:718,y:335,w:172,h:60,t:'Pilotage',cls:'zone',plain:1}
+];
+const SL=[{id:'s0',from:'ne',to:'fib'},{id:'s1',from:'fib',to:'d1'},{id:'s2',from:'fib',to:'d2'},{id:'s3',from:'fib',to:'o1'},{id:'s4',from:'d1',to:'cl'},{id:'s5',from:'d2',to:'cl'},{id:'s6',from:'o1',to:'cl'}];
+const ALL=['ne','fib','d1','d2','o1','cl','s0','s1','s2','s3','s4','s5','s6'];
+const FIB=['fib','s0','s1','s2','s3'];
+const BEMR=[
+ ['r-crit','Critique','PARENT','DSLAM A','Perte de communication','<b>Alarme parent.</b> L’équipement ne communique plus : c’est souvent la cause, les alarmes enfants en découlent. Mais ça ne prouve pas une panne matérielle.'],
+ ['r-maj','Majeure','CHILD','DSLAM A','Communication avec l’équipement','<b>Alarme enfant.</b> Conséquence de l’alarme parent : inutile de la traiter à part.'],
+ ['r-maj','Majeure','NONE','DSLAM B','Perte de communication','<b>Même symptôme sur un autre équipement.</b> Plusieurs équipements touchés en même temps font penser à une cause commune.'],
+ ['r-crit','Critique','NONE','OLT C','Lien de collecte tombé (LINKDOWN)','<b>Lien tombé.</b> On vérifie si un autre lien de collecte prend le relais.']
+];
+const SIM=[
+ {t:'Une fibre de collecte est coupée',x:'Sur le terrain, le câble qui relie le routeur de collecte à trois équipements d’accès est coupé. Personne ne le sait encore.',bad:FIB},
+ {t:'Des équipements d’accès deviennent inaccessibles',x:'Les trois équipements ne répondent plus au système de gestion. Leurs clients n’ont plus de service.',bad:FIB,warn:['d1','d2','o1','cl']},
+ {t:'Des alarmes apparaissent dans BEM',x:'La supervision Accès voit les alarmes arriver. Clique sur une ligne pour comprendre.',bad:FIB,warn:['d1','d2','o1'],act:['ac'],w:'bem'},
+ {t:'On teste avec BOBBY',x:'Le superviseur entre l’identifiant d’un équipement et lance un ping.',bad:FIB,warn:['d1','d2','o1'],act:['ac'],w:'ping'},
+ {t:'On consulte l’équipement',x:'Dans l’interface de gestion, on regarde les cartes et les ports.',bad:FIB,warn:['d1','d2','o1'],act:['ac'],w:'ams'},
+ {t:'Le robot MAESTRO lance un diagnostic',x:'MAESTRO collecte les informations et lance des tests pour aider à trouver le tronçon défaillant de la liaison.',bad:FIB,warn:['d1','d2','o1'],act:['ac'],w:'mae'},
+ {t:'Le tronçon défaillant est identifié',x:'Le défaut n’est pas dans les équipements : il est sur la fibre de collecte.',bad:FIB,warn:['d1','d2','o1'],act:['ac'],w:'res'},
+ {t:'On oriente vers la supervision Transmission',x:'Le défaut concerne un support de transmission. L’équipe Accès associe les équipements touchés au défaut de transmission (outil GSAT, fonctionnement à confirmer). Le pilotage coordonne les équipes.',bad:FIB,warn:['d1','d2','o1'],act:['ac','tr','pi']},
+ {t:'La Transmission consulte sa topologie et ses alarmes',x:'L’équipe regarde les équipements aux deux bouts de la liaison et leurs alarmes, pour confirmer que c’est le câble et pas une carte, un module ou l’alimentation.',bad:FIB,warn:['d1','d2','o1'],act:['tr'],w:'alm'},
+ {t:'Le technicien terrain intervient',x:'Le superviseur Transmission pilote le technicien : le site, l’équipement, la carte ou le port à vérifier, les mesures à faire, le matériel à remplacer si besoin, les vérifications après intervention.',bad:FIB,warn:['d1','d2','o1'],act:['tr','te']},
+ {t:'La fibre est réparée',x:'Le câble est rétabli. Les alarmes commencent à disparaître.',good:FIB,warn:['d1','d2','o1'],act:['tr','te']},
+ {t:'Les équipements redeviennent accessibles',x:'Les équipements répondent à nouveau et les services sont rétablis. La supervision vérifie le rétablissement. Le BOA vérifie le retour du service pour le client et suit le ticket.',good:ALL,act:['ac','tr','boa']}
+];
+let sstep=0,dSim;
+function simW(k){const b='<div class="sim"><span class="badge">Interface simulée · données fictives · pas une application Orange</span>';
+ if(k==='bem')return b+'<table class="al"><thead><tr><th>Gravité</th><th>Lien</th><th>Équipement</th><th>Alarme</th></tr></thead><tbody>'+BEMR.map((r,i)=>'<tr class="'+r[0]+'" data-i="'+i+'"><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>').join('')+'</tbody></table><div class="say" id="bemx" style="margin-top:10px">Clique sur une alarme.</div></div>';
+ if(k==='ping')return b+'<p style="margin:0 0 8px">Choisis un équipement fictif :</p><div class="btns" style="margin-top:0"><button class="b" data-p="DSLAM A">DSLAM A</button><button class="b" data-p="DSLAM B">DSLAM B</button><button class="b" data-p="OLT C">OLT C</button></div><div class="say" id="pingx">Aucun ping lancé.</div></div>';
+ if(k==='ams')return b+'<p style="margin:0 0 6px"><b>DSLAM A</b> (fictif)</p><span class="chip ok">Cartes : OK</span><span class="chip ok">Alimentations : OK</span><span class="chip ko">Lien de collecte : DOWN</span><p style="margin:8px 0 0;font-size:.95rem">Les cartes et l’alimentation vont bien, mais le lien vers l’amont est tombé. Le problème est donc plutôt du côté de la collecte que de l’équipement.</p></div>';
+ if(k==='mae')return b+'<button class="b" id="maebtn">Lancer le diagnostic</button><div class="say" id="maex" style="margin-top:10px">Diagnostic non lancé.</div></div>';
+ if(k==='res')return b+'<p style="margin:0"><b>Diagnostic terminé.</b> Tronçon défaillant : la fibre de collecte, entre le routeur de collecte et les équipements d’accès.</p></div>';
+ if(k==='alm')return b+'<span class="chip ko">LOS (perte de signal) · extrémité côté NE</span><span class="chip ko">LOS · extrémité côté accès</span><p style="margin:8px 0 0;font-size:.95rem">Un signal absent aux deux bouts d’une même liaison pointe vers la fibre. Cet exemple est fictif.</p></div>';
+ return''}
+function showSim(){const st=SIM[sstep];dSim.clear();dSim.mark(st.bad,'bad');dSim.mark(st.warn,'warn');dSim.mark(st.good,'good');dSim.mark(st.act,'sel');
+ $('#simnum').textContent='Étape '+(sstep+1)+' sur '+SIM.length;$('#simsay').innerHTML='<b>'+st.t+'.</b> '+st.x;
+ $('#simw').innerHTML=st.w?simW(st.w):'';
+ $('#simprev').disabled=sstep===0;$('#simnext').disabled=sstep===SIM.length-1;
+ document.querySelectorAll('#simw tbody tr').forEach(tr=>tr.onclick=()=>{$('#bemx').innerHTML=BEMR[+tr.dataset.i][5]});
+ document.querySelectorAll('#simw [data-p]').forEach(b=>b.onclick=()=>{$('#pingx').innerHTML='<b>'+b.dataset.p+' : ping KO.</b> Pas de réponse. Cela ne prouve pas que l’équipement est en panne : la collecte, le management ou l’alimentation peuvent être en cause.'});
+ const mb=$('#maebtn');if(mb)mb.onclick=()=>{$('#maex').innerHTML='Diagnostic en cours… D’après les explications recueillies, certains diagnostics prennent de 20 minutes à 1 heure (ce n’est pas une durée fixe).'}}
+dSim=Diagram('#dsim',SN,SL,n=>{if(n.info){$('#simsay').innerHTML=n.info}});
+$('#simnext').onclick=()=>{sstep=Math.min(SIM.length-1,sstep+1);showSim()};
+$('#simprev').onclick=()=>{sstep=Math.max(0,sstep-1);showSim()};
+showSim();
+
+/* ---- alarmes ---- */
+const ALM=[
+ ['Transmission','LOS · Loss of Signal','Aucun signal reçu. Causes possibles : fibre coupée, module optique défaillant, absence d’émission ou mauvais raccordement.'],
+ ['Transmission','LOF · Loss of Frame','Perte de synchronisation de trame.'],
+ ['Transmission','AIS · Alarm Indication Signal','Signale un défaut venant d’une autre partie du chemin de transmission.'],
+ ['Transmission','RDI · Remote Defect Indication','Un défaut a été détecté à distance.'],
+ ['Transmission','REI · Remote Error Indication','Des erreurs ont été détectées à distance.'],
+ ['Transmission','LOP · Loss of Pointer','Perte de pointeur dans une structure de transport SDH.'],
+ ['Transmission','LOM · Loss of Multiframe','Perte de synchronisation de multitrame.'],
+ ['Transmission','TIM · Trace Identifier Mismatch','L’identifiant de chemin reçu n’est pas celui attendu.'],
+ ['Transmission','PLM · Payload Label Mismatch','Le type de charge utile reçu n’est pas celui attendu.'],
+ ['Transmission','UNEQ · Unequipped','Le chemin est signalé comme non équipé.'],
+ ['Transmission','EBER · Excessive Bit Error Rate','Taux d’erreurs binaires excessif.'],
+ ['Transmission','SD · Signal Degrade','La qualité du signal se dégrade.'],
+ ['Transmission','PPI-LOS','Perte du signal physique sur une interface PDH, notamment E1.'],
+ ['Transmission','PPI-AIS','Signal d’indication d’alarme sur une interface PDH.'],
+ ['Accès','Dying Gasp','Message qu’un ONT peut envoyer juste avant de perdre son alimentation.'],
+ ['Accès','Link Down','L’interface réseau est inactive.'],
+ ['Matériel','Board Missing','Carte non détectée ou absente.'],
+ ['Matériel','Board Fault','Défaut matériel ou fonctionnel d’une carte.'],
+ ['Matériel','Power Failure','Défaut d’alimentation.'],
+ ['Matériel','Fan Failure','Défaut de ventilation.'],
+ ['Matériel','Equipment Unreachable','Équipement inaccessible depuis le système de gestion.']
+];
+let alc='';
+function drawAl(){const q=$('#alsearch').value.trim().toLowerCase();
+ $('#alist').innerHTML=ALM.filter(a=>(!alc||a[0]===alc)&&(!q||(a[1]+' '+a[2]).toLowerCase().includes(q))).map(a=>'<div class="tool"><span class="tg">'+a[0]+'</span><br><b>'+a[1]+'</b><p>'+a[2]+'</p></div>').join('')||'<p>Aucune alarme trouvée.</p>'}
+buttons($('#alcat'),[{t:'Toutes',c:''},{t:'Transmission',c:'Transmission'},{t:'Accès',c:'Accès'},{t:'Matériel',c:'Matériel'}],x=>{alc=x.c;drawAl()});
+$('#alcat').firstChild.classList.add('on');$('#alsearch').oninput=drawAl;drawAl();
+
+/* ---- BOA ---- */
+$('#boa').innerHTML=[
+ ['Le BOA','Une vision orientée vers le service du client entreprise : tickets, incidents, engagements de service.'],
+ ['La supervision Accès','Une vision orientée vers les équipements qui raccordent les clients : DSLAM, OLT, liens de collecte.'],
+ ['La supervision Transmission','Une vision orientée vers les infrastructures qui transportent les données : fibres, SDH, WDM.'],
+ ['Le pilotage','Il coordonne les différents domaines. Ces périmètres sont complémentaires.']
+].map(t=>'<div class="tool"><b>'+t[0]+'</b><p>'+t[1]+'</p></div>').join('');
+const SEQ=[
+ ['Un client a un défaut','Un client entreprise a un défaut sur une liaison louée à 2 048 kbit/s.'],
+ ['Le BOA prend le ticket','Le BOA prend en charge le ticket du client et fait son diagnostic.'],
+ ['Le diagnostic pointe la transmission','Si le défaut vient du réseau de transmission, l’équipe Transmission peut analyser les équipements SDH, les circuits et les supports physiques concernés.'],
+ ['Un technicien est piloté','Le superviseur peut ensuite piloter un technicien sur le terrain.'],
+ ['On vérifie le service du client','Après le rétablissement de l’infrastructure, les équipes vérifient le retour du service pour le client.']
+];
+const seq=$('#seq');SEQ.forEach((x,i)=>{const li=document.createElement('li');li.innerHTML='<span>'+(i+1)+'</span><div><b>'+x[0]+'</b><div style="display:none">'+x[1]+'</div></div>';
+ li.onclick=()=>{seq.querySelectorAll('li').forEach(y=>{y.classList.remove('on');y.querySelector('div div').style.display='none'});li.classList.add('on');li.querySelector('div div').style.display='block'};seq.appendChild(li)});
+seq.firstChild.click();
+
+/* étape 7 : outils */
+const TOOLS=[
+ ['alarmes','BEM Superview','Affiche les alarmes remontées par les équipements : équipement, ressource, date, gravité, type de défaut, acquittement. Il montre aussi les liens parent / enfant entre alarmes, pour chercher la cause principale plutôt que traiter chaque équipement comme une panne isolée. C’est le point d’entrée pour repérer un incident, en accès comme en transmission.'],
+ ['alarmes','BEM console','Regroupe les alarmes en « clusters » avec une cause suspectée : câble, site ou équipement WDM.'],
+ ['tester','BOBBY','Tester si un équipement répond : on entre l’identifiant d’un DSLAM ou d’un OLT et on fait un ping. Ping OK : joignable. Ping KO : pas de réponse, mais ce n’est pas la preuve d’une panne matérielle (collecte, management ou alimentation possibles).'],
+ ['tester','MAESTRO','Robot d’automatisation des incidents réseau : il prend un ticket en charge, collecte les informations, lance des tests et des diagnostics, aide à trouver l’origine du défaut et le tronçon touché, puis active l’équipe compétente. Certains diagnostics prennent de 20 minutes à 1 heure (observation, pas une durée fixe). Voir l’animation plus haut.'],
+ ['tester','GSAT','Utilisé quand un défaut de transmission touche un équipement d’accès : l’équipe Accès associe l’équipement au défaut de transmission correspondant. Fonctionnement exact à confirmer.'],
+ ['tester','BRASIL','Consultation du réseau, avec deux écrans : les équipements et les liens. Il semble permettre de retrouver un équipement et ses raccordements. Rien d’autre n’est confirmé.'],
+ ['gestion','5520 AMS (Nokia)','Gestion des équipements d’accès Nokia : équipements, châssis, cartes, ports, états, alarmes, informations matérielles et configurations. Un Nokia 7360 ISAM FX-16 a été observé.'],
+ ['gestion','iMaster NCE (Huawei)','Gestion et supervision des réseaux Huawei : équipements, châssis, cartes, interfaces, alarmes, performances. Utilisé en accès (un MA5800-X17 observé) et en transmission (un équipement WDM observé).'],
+ ['trans','IONOS NMS','Supervision des équipements de transmission, en particulier SDH. On cherche l’équipement par sa localisation ou son adresse, on voit une topologie d’équipements reliés, leurs états et leurs alarmes. Vert : opérationnel. Rouge : défaut. Bleu : perte de supervision (légende à vérifier).'],
+ ['trans','Interface Sagemcom ADR155C','Page de gestion d’un multiplexeur SDH. Menus vus : Shelf View, Current Alarms, Event Logs, 2M Ports. Elle montre le châssis, les cartes, les ports 2 Mbit/s, les alarmes et la synchronisation.'],
+ ['trans','iMaster NCE (WDM)','Pour les équipements WDM Huawei : NE Panel (châssis), Signal Flow Diagram, Current Alarms, History Alarm, performances WDM et SDH, Network Diagram, fibres associées.'],
+ ['services','Soft Panel','Surveillance de la téléphonie et des appels. Indicateurs exacts à confirmer.'],
+ ['services','ISS','Suivi de la qualité des flux de télévision, notamment lors d’événements importants. Nom complet à confirmer.'],
+ ['services','Downdetector','Site externe qui rassemble les signalements d’incidents faits par les utilisateurs. Une hausse brutale est un indice, pas une preuve : ce n’est pas un outil de diagnostic interne.'],
+ ['services','Prescri','Surveillance météo : fortes pluies, vents violents, orages, foudre. Ces événements peuvent causer des coupures d’électricité, des dégâts et des interruptions de service.'],
+ ['services','Nestor','Suivi de la qualité de service et des alarmes. Périmètre précis à confirmer.'],
+ ['tickets','Océane','Gestion des tickets d’incident : suivi des incidents, actions réalisées, échanges entre équipes et rétablissement. Il relie le traitement technique au suivi opérationnel.']
+];
+const TCAT={alarmes:'Voir les alarmes',tester:'Tester et diagnostiquer',gestion:'Entrer dans un équipement d’accès',trans:'Transmission',services:'Services et météo',tickets:'Tickets'};
+function drawTools(c){$('#tl').innerHTML=TOOLS.filter(t=>!c||t[0]===c).map(t=>'<div class="tool"><span class="tg">'+TCAT[t[0]]+'</span><br><b>'+t[1]+'</b><p>'+t[2]+'</p></div>').join('')}
+buttons($('#tl-f'),[{t:'Tous',c:''}].concat(Object.keys(TCAT).map(k=>({t:TCAT[k],c:k}))),x=>drawTools(x.c));
+$('#tl-f').firstChild.classList.add('on');drawTools('');
+
+/* ---- animation MAESTRO ---- */
+const MX=i=>i*153;
+const MS=[['Ticket','arrive'],['Prise','en charge'],['Collecte','des informations'],['Tests','et diagnostics'],['Défaut','identifié'],['Équipe','activée']];
+const MT=[
+ '<b>Un ticket d’incident arrive.</b> Un incident vient d’être déclaré sur le réseau.',
+ '<b>Prise en charge automatique.</b> MAESTRO prend le ticket et effectue les premières actions de traitement, sans qu’un superviseur ait à le faire à la main.',
+ '<b>Collecte des informations.</b> Il rassemble les informations nécessaires au diagnostic.',
+ '<b>Tests et diagnostics.</b> Il lance des tests et des diagnostics réseau. Certains peuvent prendre de 20 minutes à 1 heure, selon les observations de l’immersion : ce n’est pas une durée fixe.',
+ '<b>Identification du défaut.</b> Il aide à trouver l’origine du défaut et le tronçon touché.',
+ '<b>Activation de l’équipe compétente.</b> Selon le résultat du diagnostic, il active la bonne équipe. Le superviseur n’a pas eu à faire ces tâches répétitives : il se concentre sur les incidents qui demandent une expertise humaine.'];
+const MN=MS.map((x,i)=>({id:'m'+i,x:MX(i),y:40,w:135,h:90,t:x[0],sub:x[1],cls:i?'':'zone',info:MT[i]})).concat([
+ {id:'rb',x:153,y:150,w:747,h:50,t:'Le robot MAESTRO fait ces étapes automatiquement',cls:'zone',plain:1},
+ {id:'sp',x:0,y:225,w:440,h:62,t:'Le superviseur',sub:'suit l’incident et valide les résultats',info:'<b>Le superviseur.</b> Il suit l’incident, valide les résultats et garde la main. Le robot et lui se complètent.'},
+ {id:'ex',x:460,y:225,w:440,h:62,t:'Les cas qui demandent de l’expertise',sub:'traités par le superviseur',info:'<b>Expertise humaine.</b> Les incidents complexes restent traités par les superviseurs, qui ont plus de temps pour eux.'}]);
+const MLK=[0,1,2,3,4].map(i=>({id:'ml'+i,from:'m'+i,to:'m'+(i+1),arrow:1}));
+let dMae,mTimers=[];
+dMae=Diagram('#dmae',MN,MLK,n=>{mClear();const i=n.id.startsWith('m')&&n.id.length===2?+n.id[1]:-1;if(i>=0)mSet(i);else{$('#maesay').innerHTML=n.info}});
+const tok=document.createElementNS(NS,'circle');tok.setAttribute('r',11);tok.setAttribute('cx',0);tok.setAttribute('cy',22);tok.setAttribute('fill','#FF7900');tok.style.transition='transform .8s ease';tok.style.transform='translateX('+(MX(0)+67)+'px)';$('#dmae').appendChild(tok);
+function mClear(){mTimers.forEach(clearTimeout);mTimers=[]}
+function mSet(i){dMae.clear();dMae.mark(Array.from({length:i},(_,k)=>'m'+k),'good');dMae.mark(['m'+i],'sel');if(i===5)dMae.mark(['sp','ex'],'good');
+ tok.style.transform='translateX('+(MX(i)+67)+'px)';$('#maesay').className='say';$('#maesay').innerHTML=MT[i]}
+$('#maerun').onclick=()=>{mClear();mSet(0);for(let i=1;i<6;i++)mTimers.push(setTimeout(()=>mSet(i),i*2200));$('#maerun').textContent='↻ Rejouer'};
+
+setActive(0);onScroll();
+</script>
+</body>
+</html>
