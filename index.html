@@ -136,6 +136,8 @@ button,input,summary{color:var(--ink);font-family:inherit}
 <div class="tool"><b>Daniel</b><p>Supervision Accès : les équipements qui raccordent les clients (DSLAM, OLT) et leurs liens de collecte. Voir l’étape 3.</p></div>
 <div class="tool"><b>Cresence</b><p>Supervision Transmission : fibres, équipements SDH et WDM. Elle pilote aussi les techniciens sur le terrain. Voir l’étape 4.</p></div>
 </div>
+<h3 style="margin-top:30px">Tous les domaines de supervision</h3>
+<div class="tools" id="doms"></div>
 <div class="tip"><b>Et la supervision des services ?</b> Une autre équipe surveille la téléphonie, la télévision et les chaînes, les services liés aux Livebox et la qualité de service. Elle suit aussi les événements à forte audience, comme un grand match, pour repérer vite une baisse de qualité. Ses outils sont à l’étape 7.</div>
 <p style="color:var(--mut)">La supervision a une vision globale du réseau. Le BOA, lui, regarde surtout les incidents et les services des clients entreprises (étape 9).</p>
 </section>
@@ -157,6 +159,8 @@ button,input,summary{color:var(--ink);font-family:inherit}
 <div class="say" id="sred"></div>
 <h3 style="margin-top:36px">Les technologies d’accès</h3>
 <div class="tools" id="tech"></div>
+<h3 style="margin-top:36px">À savoir sur les équipements</h3>
+<div class="tools" id="savoir"></div>
 </section>
 
 <section class="step" id="s4">
@@ -177,13 +181,13 @@ button,input,summary{color:var(--ink);font-family:inherit}
 </section>
 
 <section class="step" id="s5">
-<p class="eyebrow">Étape 5 sur 9 · L’énergie</p>
+<p class="eyebrow">Étape 5 sur 9 · La supervision EVT (énergie)</p>
 <h2>Sans électricité, rien ne marche</h2>
-<p class="lead">Tous les équipements ont besoin de courant. L’équipe énergie surveille l’électricité des sites, et aussi la météo (orages, foudre, vent) qui peut causer des coupures.</p>
+<p class="lead">Tous les équipements ont besoin de courant. L’équipe EVT (environnement technique), à Lyon, surveille l’électricité des sites, et aussi la météo (orages, foudre, vent) qui peut causer des coupures.</p>
 <div class="diag"><svg id="d5" viewBox="0 0 900 270"></svg></div>
 <div class="btns" id="b5"></div>
 <div class="say res" id="say5">Choisis un événement.</div>
-<p style="color:var(--mut);margin-top:14px">Cette partie reste à compléter avec l’équipe énergie : elle n’a pas été détaillée pendant l’immersion.</p>
+<p style="color:var(--mut);margin-top:14px">Quand un défaut est d’origine électrique, selon l’origine, l’équipe énergie ou le gestionnaire du réseau électrique peut intervenir. Enedis et TRV ont été évoqués pendant l’immersion ; le rôle précis de TRV reste à confirmer. Le reste de cette partie est à compléter avec l’équipe EVT.</p>
 </section>
 
 <section class="step" id="s6">
@@ -195,7 +199,9 @@ button,input,summary{color:var(--ink);font-family:inherit}
 <div class="say res" id="simsay"></div>
 <div id="simw"></div>
 <div class="tip"><b>À retenir :</b> un équipement qui ne répond plus n’est pas forcément cassé. Plusieurs équipements qui tombent en même temps font plutôt penser à une cause commune, comme un câble. Ce scénario est une synthèse pédagogique, pas une procédure officielle.</div>
-<details><summary>Les mots à retenir</summary>
+<h3 style="margin-top:30px">Comment on priorise les incidents</h3>
+<div class="tools" id="prio"></div>
+<details style="margin-top:20px"><summary>Les mots à retenir</summary>
 <div class="words" style="margin-top:10px">
 <div><b>Abonné</b> : le client final.</div><div><b>DSLAM</b> : équipement d’accès pour le cuivre.</div><div><b>OLT</b> : équipement d’accès pour la fibre.</div><div><b>Collecte</b> : les liens qui relient l’accès au reste du réseau.</div><div><b>Transmission</b> : les « autoroutes » du réseau.</div><div><b>SDH, WDM</b> : deux techniques de transmission.</div><div><b>Alarme</b> : un signal envoyé par un équipement qui signale un problème.</div><div><b>Redondance</b> : un deuxième élément qui prend le relais si le premier tombe.</div><div><b>HO / HNO</b> : heures ouvrées / non ouvrées.</div>
 </div></details>
@@ -304,8 +310,7 @@ const BN=[
  {id:'zI',x:55,y:575,w:150,h:62,t:'IP',sub:'Rennes · HO/HNO',cls:'zone',zone:['core','ne'],info:'<b>Supervision IP.</b> Surveille le cœur du réseau. Une équipe à Rennes, en heures ouvrées et non ouvrées.'},
  {id:'zT',x:240,y:575,w:250,h:62,t:'Transmission',sub:'Paris, Lyon, Toulouse, Nantes',cls:'zone',zone:['trans','wdm','sdh','pdh','mob'],info:'<b>Supervision Transmission.</b> Surveille les autoroutes : fibres, équipements SDH et WDM. Des équipes à Paris, Lyon, Toulouse et Nantes, en heures ouvrées et non ouvrées. Détail à l’étape 4.'},
  {id:'zA',x:530,y:575,w:220,h:62,t:'Accès',sub:'Lille, Paris, Lyon',cls:'zone',zone:['dslam','ratt','olt'],info:'<b>Supervision Accès.</b> Surveille les DSLAM et les OLT : cartes, ports, liens. Des équipes à Lille, Paris et Lyon, en heures ouvrées et non ouvrées. Détail à l’étape 3.'},
- {id:'zB',x:790,y:575,w:390,h:62,t:'Boucle locale',sub:'jusqu’au client · à confirmer',cls:'zone',zone:['cu','co','lb1','pc1','pto','lb2'],info:'<b>Boucle locale.</b> La partie entre l’équipement d’accès et le client. Relève d’équipes de boucle locale et d’intervention. Le libellé exact est à confirmer.'},
- {id:'zE',x:55,y:655,w:1125,h:62,t:'Supervision Énergie : l’électricité de tous les sites',sub:'alimentation, météo (orages, foudre, vent) · équipe de Lyon',cls:'zone',zone:['core','ne','trans','wdm','sdh','pdh','mob','dslam','ratt','olt','cu','co','lb1','pc1','pto','lb2'],info:'<b>Supervision Énergie.</b> Surveille l’électricité des sites techniques et les événements qui la menacent. Sans courant, aucun équipement ne marche : c’est la couche sous tout le reste. Détail à l’étape 5.'}
+ {id:'zE',x:55,y:655,w:1125,h:62,t:'Supervision EVT (énergie) : l’électricité de tous les sites',sub:'alimentation, météo (orages, foudre, vent) · équipe de Lyon',cls:'zone',zone:['core','ne','trans','wdm','sdh','pdh','mob','dslam','ratt','olt','cu','co','lb1','pc1','pto','lb2'],info:'<b>Supervision EVT (énergie).</b> Surveille l’électricité des sites techniques et les événements qui la menacent. Sans courant, aucun équipement ne marche : c’est la couche sous tout le reste. Détail à l’étape 5.'}
 ];
 const BL=[
  {pts:[[130,240],[130,270]],dash:1},
@@ -352,7 +357,7 @@ T2.push(
  {id:'zA',x:380,y:150,w:170,h:70,t:'Accès',sub:'supervision',cls:'zone',zone:['acc'],info:'<b>Supervision Accès.</b> Surveille les DSLAM et les OLT : leurs cartes, leurs ports, leurs liens. Des équipes à Lille, Paris et Lyon, en heures ouvrées et non ouvrées.'},
  {id:'zT',x:570,y:150,w:170,h:70,t:'Transmission',sub:'supervision',cls:'zone',zone:['tr'],info:'<b>Supervision Transmission.</b> Surveille les « autoroutes » : fibres, équipements SDH et WDM. Des équipes à Paris, Lyon, Toulouse et Nantes, en heures ouvrées et non ouvrées.'},
  {id:'zI',x:760,y:150,w:130,h:70,t:'IP',sub:'supervision',cls:'zone',zone:['core','ne'],info:'<b>Supervision IP.</b> Surveille le cœur du réseau. Une équipe à Rennes, en heures ouvrées et non ouvrées.'},
- {id:'zE',x:10,y:240,w:880,h:60,t:'Supervision Énergie (environnement technique) : l’électricité sous tout le réseau',cls:'zone',zone:['home','line','acc','tr','core'],info:'<b>Supervision Énergie.</b> Surveille l’électricité des sites et les événements qui la menacent (météo, foudre, vent). Une équipe à Lyon. On la détaille à l’étape 5.'}
+ {id:'zE',x:10,y:240,w:880,h:60,t:'Supervision EVT (énergie, environnement technique) : l’électricité sous tout le réseau',cls:'zone',zone:['home','line','acc','tr','core'],info:'<b>Supervision EVT (énergie).</b> Surveille l’électricité des sites et les événements qui la menacent (météo, foudre, vent). Une équipe à Lyon. On la détaille à l’étape 5.'}
 );
 let d2;d2=Diagram('#d2',T2,CL,n=>{$('#say2').innerHTML=n.info;if(n.zone)d2.mark(n.zone,'good')});
 // les maillons du haut ne répondent pas : ils sont décoratifs ici
@@ -585,9 +590,9 @@ showSim();
 
 /* ---- alarmes ---- */
 const ALM=[
- ['Transmission','LOS · Loss of Signal','Aucun signal reçu. Causes possibles : fibre coupée, module optique défaillant, absence d’émission ou mauvais raccordement.'],
- ['Transmission','LOF · Loss of Frame','Perte de synchronisation de trame.'],
- ['Transmission','AIS · Alarm Indication Signal','Signale un défaut venant d’une autre partie du chemin de transmission.'],
+ ['Transmission','LOS · Loss of Signal','Perte de signal : aucun signal reçu. Causes possibles : jarretière débranchée ou coupée, rupture de fibre, défaut de port, équipement distant hors service.'],
+ ['Transmission','LOF · Loss of Frame','Perte de trame : l’équipement ne retrouve plus correctement la structure des trames reçues. Cela peut venir d’un défaut de synchronisation ou de configuration.'],
+ ['Transmission','AIS · Alarm Indication Signal','Signale en général un défaut situé en amont de l’équipement qui le reçoit. On cherche l’origine sur la chaîne de transmission, notamment sur les équipements HDSL quand la liaison utilise cette technologie.'],
  ['Transmission','RDI · Remote Defect Indication','Un défaut a été détecté à distance.'],
  ['Transmission','REI · Remote Error Indication','Des erreurs ont été détectées à distance.'],
  ['Transmission','LOP · Loss of Pointer','Perte de pointeur dans une structure de transport SDH.'],
@@ -640,6 +645,7 @@ const TOOLS=[
  ['tester','GSAT','Utilisé quand un défaut de transmission touche un équipement d’accès : l’équipe Accès associe l’équipement au défaut de transmission correspondant. Fonctionnement exact à confirmer.'],
  ['tester','BRASIL','Consultation du réseau, avec deux écrans : les équipements et les liens. Il semble permettre de retrouver un équipement et ses raccordements. Rien d’autre n’est confirmé.'],
  ['gestion','5520 AMS (Nokia)','Gestion des équipements d’accès Nokia : équipements, châssis, cartes, ports, états, alarmes, informations matérielles et configurations. Un Nokia 7360 ISAM FX-16 a été observé.'],
+ ['gestion','PEMS','Utilisé sur le périmètre DSLAM et OLT de niveau 2, d’après les explications relevées. Détails à confirmer.'],
  ['gestion','iMaster NCE (Huawei)','Gestion et supervision des réseaux Huawei : équipements, châssis, cartes, interfaces, alarmes, performances. Utilisé en accès (un MA5800-X17 observé) et en transmission (un équipement WDM observé).'],
  ['trans','IONOS NMS','Supervision des équipements de transmission, en particulier SDH. On cherche l’équipement par sa localisation ou son adresse, on voit une topologie d’équipements reliés, leurs états et leurs alarmes. Vert : opérationnel. Rouge : défaut. Bleu : perte de supervision (légende à vérifier).'],
  ['trans','Interface Sagemcom ADR155C','Page de gestion d’un multiplexeur SDH. Menus vus : Shelf View, Current Alarms, Event Logs, 2M Ports. Elle montre le châssis, les cartes, les ports 2 Mbit/s, les alarmes et la synchronisation.'],
@@ -678,6 +684,33 @@ function mClear(){mTimers.forEach(clearTimeout);mTimers=[]}
 function mSet(i){dMae.clear();dMae.mark(Array.from({length:i},(_,k)=>'m'+k),'good');dMae.mark(['m'+i],'sel');if(i===5)dMae.mark(['sp','ex'],'good');
  tok.style.transform='translateX('+(MX(i)+67)+'px)';$('#maesay').className='say';$('#maesay').innerHTML=MT[i]}
 $('#maerun').onclick=()=>{mClear();mSet(0);for(let i=1;i<6;i++)mTimers.push(setTimeout(()=>mSet(i),i*2200));$('#maerun').textContent='↻ Rejouer'};
+
+/* ---- notes du collègue ---- */
+$('#doms').innerHTML=[
+ ['ADSL','Réseau cuivre et équipements DSLAM.'],
+ ['FTTH','Réseau fibre optique et équipements OLT.'],
+ ['RTC','Téléphonie fixe traditionnelle.'],
+ ['Transmission (SRT)','Liaisons et équipements PDH, SDH et WDM.'],
+ ['IP','Infrastructure du réseau IP.'],
+ ['Mobile','Infrastructure des réseaux mobiles.'],
+ ['Services','Téléphonie Livebox, chaînes TV, services Internet.'],
+ ['EVT','Environnement technique des équipements : c’est la supervision de l’énergie.'],
+ ['ETC','Équipements de commutation.']
+].map(t=>'<div class="tool"><b>'+t[0]+'</b><p>'+t[1]+'</p></div>').join('');
+$('#prio').innerHTML=[
+ ['Proactivité','Détecter et prendre en charge un incident sans attendre qu’un client le signale. La supervision permet d’intervenir avant même que certains clients ne remarquent un problème.'],
+ ['Alarmes parentes','On traite en priorité l’alarme qui est à l’origine des autres alarmes.'],
+ ['P1','Incident prioritaire. Un seuil de 300 clients touchés a été évoqué pendant la visite : critère exact à confirmer.'],
+ ['Turbo Presta','Dispositif concernant des clients importants ou prioritaires. Modalités à préciser.'],
+ ['Downdetector','Indicateur complémentaire : les signalements des utilisateurs. Un indice, pas une preuve.']
+].map(t=>'<div class="tool"><b>'+t[0]+'</b><p>'+t[1]+'</p></div>').join('');
+$('#savoir').innerHTML=[
+ ['Double alimentation −48 V','Les DSLAM présentés ont une double alimentation en −48 V : c’est la redondance électrique.'],
+ ['Numérotation','Sur les équipements Huawei évoqués, la numérotation commence à 0 et non à 1. Elle et les caractéristiques matérielles varient selon les modèles. Les emplacements dessinés plus haut suivent l’immersion : à vérifier.'],
+ ['Cartes FELT','Évoquées pour les accès entreprises.'],
+ ['Carte NT','Network Termination : gestion et fonctions réseau de l’équipement.'],
+ ['Constructeurs','Huawei et Alcatel, ce dernier surtout pour le FTTH.']
+].map(t=>'<div class="tool"><b>'+t[0]+'</b><p>'+t[1]+'</p></div>').join('');
 
 setActive(0);onScroll();
 </script>
